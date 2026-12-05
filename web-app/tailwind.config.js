@@ -1,52 +1,64 @@
 /** @type {import('tailwindcss').Config} */
+/*
+ * NeuroRecover design tokens
+ * ---------------------------------------------------------------
+ * ink / tide  (primary)  deep clinical blue-green, used for text, chrome, panels
+ * linen       (warm)     cool neutral greys; page background is warm-50 (#F1F3EF)
+ * putty                  the five therapy-putty colours; one per exercise
+ * accent                 putty coral, reserved for fingertips, alerts and emphasis
+ * signal                 putty yellow, the primary call-to-action colour
+ */
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
-        display: ['Lora', 'Georgia', 'serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        sans: ['"Atkinson Hyperlegible Next Variable"', '"Atkinson Hyperlegible Next"', '"Atkinson Hyperlegible"', 'system-ui', 'sans-serif'],
+        display: ['"Bricolage Grotesque Variable"', '"Bricolage Grotesque"', '"Atkinson Hyperlegible Next"', 'system-ui', 'sans-serif'],
+        mono: ['"Atkinson Hyperlegible Mono"', 'ui-monospace', 'monospace'],
       },
       colors: {
         primary: {
-          50: '#f0f7f6', 100: '#dcebe9', 200: '#b9d7d3', 300: '#8fbcb6',
-          400: '#5e9a92', 500: '#3d7f75', 600: '#2a675f', 700: '#1a4a48',
-          800: '#143c3a', 900: '#0f2e2d', 950: '#081f1e',
+          50: '#eef5f7', 100: '#d9e9ee', 200: '#b3d3dd', 300: '#82b4c5',
+          400: '#4e90a8', 500: '#2c768f', 600: '#1f6178', 700: '#174b5e',
+          800: '#123a4a', 900: '#0e2433', 950: '#081822',
         },
         accent: {
-          50: '#ffefe9', 100: '#ffe0d4', 200: '#ffc3ad', 300: '#ffa07e',
-          400: '#f97e52', 500: '#e85a3c', 600: '#d14a2e', 700: '#b03a24',
-          800: '#8c301f', 900: '#6f281b', 950: '#47160b',
+          50: '#fff1f0', 100: '#ffe0de', 200: '#ffc4c0', 300: '#ff9e98',
+          400: '#f87570', 500: '#e5504b', 600: '#c93b37', 700: '#a62e2b',
+          800: '#852927', 900: '#6d2624', 950: '#3b0f0e',
         },
-        blush: {
-          100: '#fbd9d4', 200: '#f4a8a8', 300: '#ee8a8c',
+        signal: {
+          100: '#fff4d1', 200: '#ffe7a0', 300: '#ffd866', 400: '#ffcb47', 500: '#f2b51d', 600: '#cf930a',
         },
-        marigold: {
-          300: '#f5b87a', 400: '#ee9c55', 500: '#e87a3c',
+        putty: {
+          blue: '#4a86e8', yellow: '#ffcb47', coral: '#f0605d', green: '#36b37e', lilac: '#9b87f5',
         },
+        // legacy names kept so older classes still resolve
+        blush: { 100: '#ffe0de', 200: '#ffc4c0', 300: '#ff9e98' },
+        marigold: { 300: '#ffd866', 400: '#ffcb47', 500: '#f2b51d' },
         warm: {
-          50: '#fafaf9', 100: '#f5f5f3', 200: '#e8e7e4', 300: '#d5d3cf',
-          400: '#a8a5a0', 500: '#8a8680', 600: '#6f6b65', 700: '#5b5853',
-          800: '#4a4845', 900: '#3d3c3a', 950: '#1f1e1d',
+          50: '#f1f3ef', 100: '#e8ebe6', 200: '#dadfd8', 300: '#c3c9c1',
+          400: '#8e978f', 500: '#677169', 600: '#525b55', 700: '#3f4843',
+          800: '#2d3531', 900: '#1d2422', 950: '#111816',
         },
       },
       boxShadow: {
-        'soft': '0 2px 15px -3px rgba(0,0,0,0.05), 0 1px 3px -1px rgba(0,0,0,0.03)',
-        'card': '0 4px 25px -5px rgba(0,0,0,0.06), 0 2px 6px -2px rgba(0,0,0,0.04)',
-        'elevated': '0 10px 40px -10px rgba(0,0,0,0.1), 0 4px 12px -4px rgba(0,0,0,0.05)',
-        'glow-primary': '0 0 20px -5px rgba(7,196,175,0.3)',
+        soft: '0 1px 2px rgba(14,36,51,0.06), 0 2px 8px -2px rgba(14,36,51,0.06)',
+        card: '0 2px 4px rgba(14,36,51,0.05), 0 12px 28px -12px rgba(14,36,51,0.18)',
+        elevated: '0 4px 10px rgba(14,36,51,0.06), 0 24px 56px -20px rgba(14,36,51,0.32)',
+        'glow-primary': '0 0 0 4px rgba(44,118,143,0.18)',
       },
       animation: {
-        'fade-in': 'fadeIn 0.5s ease-out',
+        'fade-in': 'fadeIn 0.4s ease-out',
         'slide-up': 'slideUp 0.5s ease-out both',
-        'scale-in': 'scaleIn 0.3s ease-out',
+        'scale-in': 'scaleIn 0.18s ease-out',
         'pulse-soft': 'pulseSoft 2s ease-in-out infinite',
       },
       keyframes: {
         fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
-        slideUp: { '0%': { opacity: '0', transform: 'translateY(16px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
-        scaleIn: { '0%': { opacity: '0', transform: 'scale(0.95)' }, '100%': { opacity: '1', transform: 'scale(1)' } },
+        slideUp: { '0%': { opacity: '0', transform: 'translateY(12px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+        scaleIn: { '0%': { opacity: '0', transform: 'scale(0.97)' }, '100%': { opacity: '1', transform: 'scale(1)' } },
         pulseSoft: { '0%, 100%': { opacity: '1' }, '50%': { opacity: '0.7' } },
       },
     },

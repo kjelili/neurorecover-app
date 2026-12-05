@@ -219,13 +219,13 @@ export function Progress() {
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e8e7e4" />
-                  <XAxis dataKey="date" stroke="#a8a5a0" fontSize={12} />
-                  <YAxis stroke="#a8a5a0" fontSize={12} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#dadfd8" />
+                  <XAxis dataKey="date" stroke="#8e978f" fontSize={12} />
+                  <YAxis stroke="#8e978f" fontSize={12} />
                   <Tooltip
                     contentStyle={{
                       backgroundColor: '#fff',
-                      border: '1px solid #e8e7e4',
+                      border: '1px solid #dadfd8',
                       borderRadius: '12px',
                       boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
                     }}
@@ -233,10 +233,10 @@ export function Progress() {
                   <Line
                     type="monotone"
                     dataKey="score"
-                    stroke="#07c4af"
+                    stroke="#1f6178"
                     strokeWidth={2.5}
-                    dot={{ fill: '#07c4af', r: 4 }}
-                    activeDot={{ r: 6, fill: '#07c4af' }}
+                    dot={{ fill: '#1f6178', r: 4 }}
+                    activeDot={{ r: 6, fill: '#1f6178' }}
                     name="Score"
                   />
                 </LineChart>

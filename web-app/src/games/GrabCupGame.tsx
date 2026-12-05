@@ -89,10 +89,10 @@ export function GrabCupGame() {
             {/* Cup visual with progress ring */}
             <div className="relative w-32 h-32 mb-6">
               <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="45" fill="none" stroke="#e8e7e4" strokeWidth="6" />
+                <circle cx="50" cy="50" r="45" fill="none" stroke="#dadfd8" strokeWidth="6" />
                 <circle
                   cx="50" cy="50" r="45" fill="none"
-                  stroke={grabbing ? '#07c4af' : '#e8e7e4'}
+                  stroke={grabbing ? '#36b37e' : '#dadfd8'}
                   strokeWidth="6"
                   strokeLinecap="round"
                   strokeDasharray={`${holdProgress * 2.83} 283`}

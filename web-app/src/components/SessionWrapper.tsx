@@ -97,17 +97,17 @@ export function SessionWrapper({ game, children, getCurrentMetrics }: SessionWra
     return (
       <>
         <div className="mb-6">
-          <p className="text-sm text-warm-500 font-medium mb-3">{t(settings.language, 'session.length')}</p>
+          <p className="text-warm-700 font-semibold mb-3">{t(settings.language, 'session.length')}</p>
           <div className="flex flex-wrap gap-2 mb-4">
             {(['short', 'standard', 'longer'] as const).map((p) => (
               <button
                 key={p}
                 type="button"
                 onClick={() => setPreset(p)}
-                className={`tap-target rounded-xl px-5 py-2.5 text-sm font-semibold transition-all ${
+                className={`tap-target rounded-full px-5 py-2.5 font-semibold transition-colors ${
                   preset === p
-                    ? 'bg-primary-600 text-white shadow-glow-primary'
-                    : 'bg-warm-100 text-warm-600 hover:bg-warm-200'
+                    ? 'bg-primary-900 text-white'
+                    : 'bg-white border border-warm-200 text-warm-700 hover:border-warm-300'
                 }`}
               >
                 {p === 'short' ? '2 min' : p === 'standard' ? '3 min' : '5 min'}
@@ -134,14 +134,14 @@ export function SessionWrapper({ game, children, getCurrentMetrics }: SessionWra
         {/* Progress bar */}
         <div className="w-full h-2 bg-warm-200 rounded-full mb-4 overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-primary-400 to-primary-600 rounded-full transition-all duration-1000"
+            className="h-full bg-signal-400 rounded-full transition-all duration-1000"
             style={{ width: `${progress}%` }}
           />
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2 bg-white rounded-xl border border-warm-200 px-4 py-2 shadow-soft">
-            <div className={`w-2 h-2 rounded-full ${isPaused ? 'bg-amber-400 animate-pulse-soft' : 'bg-primary-500'}`} />
-            <span className="font-mono text-warm-800 font-semibold text-lg">
+            <div className={`w-2 h-2 rounded-full ${isPaused ? 'bg-amber-400 animate-pulse-soft' : 'bg-putty-green'}`} />
+            <span className="font-display tabular-nums text-primary-900 font-bold text-xl">
               {mins}:{secs.toString().padStart(2, '0')}
             </span>
           </div>

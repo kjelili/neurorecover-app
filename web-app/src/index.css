@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,13 +5,13 @@
 
 @layer base {
   :root {
-    --color-primary: #1a4a48;
-    --color-accent: #e85a3c;
-    --color-bg: #fafaf9;
+    --color-primary: #0e2433;
+    --color-accent: #e5504b;
+    --color-bg: #f1f3ef;
     --color-surface: #ffffff;
-    --color-text: #1f1e1d;
-    --color-text-secondary: #6f6b65;
-    --color-border: #e8e7e4;
+    --color-text: #111816;
+    --color-text-secondary: #525b55;
+    --color-border: #dadfd8;
   }
 
   html {
@@ -22,8 +21,18 @@
   body {
     @apply bg-warm-50 text-warm-950 font-sans antialiased;
     font-size: 1rem;
-    line-height: 1.65;
+    line-height: 1.6;
     min-height: 100vh;
+    font-feature-settings: 'ss01';
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid #2c768f;
+    outline-offset: 2px;
   }
 
   body.a11y-large-text {
@@ -31,7 +40,7 @@
   }
 
   body.a11y-high-contrast {
-    --color-primary: #008f80;
+    --color-primary: #081822;
     --color-text: #101010;
     --color-text-secondary: #353535;
     --color-border: #c9c7c2;
@@ -47,7 +56,7 @@
   }
 
   ::selection {
-    background-color: rgba(232, 90, 60, 0.22);
+    background-color: rgba(255, 203, 71, 0.45);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -69,20 +78,21 @@
   }
 
   .card-hover {
-    @apply card transition-all duration-200 hover:shadow-card hover:border-primary-200 hover:-translate-y-0.5;
+    @apply card transition-[box-shadow,border-color] duration-200 hover:shadow-card hover:border-primary-300;
   }
 
   .btn-primary {
-    @apply tap-target inline-flex items-center justify-center rounded-full bg-accent-500 text-white font-semibold px-7 py-3
-    hover:bg-accent-600 focus:outline-none focus:ring-2 focus:ring-accent-300 focus:ring-offset-2
-    transition-all duration-200 active:scale-[0.98] shadow-soft;
+    @apply tap-target inline-flex items-center justify-center gap-2 rounded-full bg-signal-400 text-primary-900 font-bold px-7 py-3
+    hover:bg-signal-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-primary-300
+    transition-colors duration-150 active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed;
+    box-shadow: inset 0 -3px 0 rgba(14, 36, 51, 0.18);
   }
 
   .btn-secondary {
-    @apply tap-target inline-flex items-center justify-center rounded-full border-2 border-primary-700 text-primary-700 font-medium px-7 py-3
-    hover:bg-primary-700 hover:text-white
-    focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2
-    transition-all duration-200;
+    @apply tap-target inline-flex items-center justify-center gap-2 rounded-full border-2 border-primary-900 text-primary-900 font-bold px-7 py-3
+    hover:bg-primary-900 hover:text-white
+    focus:outline-none focus-visible:ring-4 focus-visible:ring-primary-300
+    transition-colors duration-150;
   }
 
   .btn-ghost {
@@ -93,7 +103,7 @@
   }
 
   .section-title {
-    @apply font-display font-bold text-2xl sm:text-3xl text-warm-950 tracking-tight;
+    @apply font-display font-bold text-3xl sm:text-4xl text-primary-900 tracking-tight leading-tight;
   }
 
   .badge {
@@ -114,35 +124,6 @@
     focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-100
     transition-colors;
   }
-
-  /* Scroll-reveal for landing sections */
-  .reveal {
-    opacity: 0;
-    transform: translateY(26px);
-    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .reveal.is-visible {
-    opacity: 1;
-    transform: none;
-  }
-
-  /* Hand-drawn wavy underline for hero emphasis */
-  .underline-wavy {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 Q 12 2, 24 7 T 46 7 T 68 7 T 90 7 T 118 6' fill='none' stroke='%23e85a3c' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: 0 100%;
-    background-size: 100% 0.32em;
-    padding-bottom: 0.1em;
-  }
-
-  .underline-wavy-teal {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 Q 12 2, 24 7 T 46 7 T 68 7 T 90 7 T 118 6' fill='none' stroke='%231a4a48' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: 0 100%;
-    background-size: 100% 0.32em;
-    padding-bottom: 0.1em;
-  }
 }
 
 @keyframes floaty {
@@ -162,3 +143,38 @@
   .scrollbar-hide { scrollbar-width: none; }
   .scrollbar-hide::-webkit-scrollbar { display: none; }
 }
+
+/* Landing hero: the hand opens once on load */
+@keyframes nr-scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+.nr-scanline { animation: nr-scan 3.2s cubic-bezier(.45,0,.55,1) 1 both; }
+
+/* Landing hero slider */
+.nr-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 999px;
+  background: #174b5e;
+  cursor: pointer;
+}
+.nr-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ffcb47;
+  border: 4px solid #0e2433;
+  box-shadow: 0 0 0 2px #ffcb47;
+}
+.nr-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffcb47;
+  border: 4px solid #0e2433;
+  box-shadow: 0 0 0 2px #ffcb47;
+}
+.nr-range:focus-visible { outline: 3px solid #ffcb47; outline-offset: 6px; }

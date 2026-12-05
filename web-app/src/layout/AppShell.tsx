@@ -8,6 +8,8 @@ import { LANGUAGE_OPTIONS, getSpeechLocale, t } from '../utils/i18n';
 import { useVoiceActions } from '../hooks/useVoiceActions';
 import { getEnabledGames } from '../config/appConfig';
 import { GAME_LABELS } from '../types/session';
+import { BrandMark, BrandSymbol } from '../components/BrandMark';
+import { EXERCISE_THEME } from '../config/exerciseTheme';
 import { GameIcon } from '../components/GameIcon';
 
 const BASE_NAV_ITEMS = [
@@ -56,7 +58,7 @@ export function AppShell() {
         const rect = triggerRef.current.getBoundingClientRect();
         setMenuPos({
           top: rect.bottom + 8,
-          left: Math.min(rect.left, Math.max(8, window.innerWidth - 296)),
+          left: Math.min(rect.left, Math.max(8, window.innerWidth - 328)),
         });
       }
       return !open;
@@ -93,15 +95,13 @@ export function AppShell() {
       )}
 
       {/* Header */}
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-warm-200">
+      <header className="sticky top-0 z-30 bg-warm-50/85 backdrop-blur-md border-b border-warm-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center h-14 sm:h-16 gap-6">
+          <div className="flex items-center h-16 sm:h-[4.5rem] gap-4 sm:gap-6">
             {/* Logo → back to landing page */}
             <Link to="/" className="flex items-center gap-2 flex-shrink-0" title="NeuroRecover home">
-              <div className="w-8 h-8 rounded-lg bg-primary-700 flex items-center justify-center">
-                <span className="text-white text-sm font-bold font-display">N</span>
-              </div>
-              <span className="font-display font-bold text-warm-900 hidden sm:inline">NeuroRecover</span>
+              <BrandSymbol className="w-9 h-9 sm:hidden" />
+              <BrandMark className="hidden sm:inline-flex" />
             </Link>
 
             {/* Nav */}
@@ -110,10 +110,10 @@ export function AppShell() {
                 to="/app"
                 end
                 className={({ isActive }) =>
-                  `tap-target rounded-full px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-all ${
+                  `tap-target flex-shrink-0 inline-flex items-center rounded-full px-4 text-[0.95rem] font-semibold whitespace-nowrap transition-colors ${
                     isActive
-                      ? 'bg-primary-700 text-white'
-                      : 'text-warm-500 hover:text-primary-700 hover:bg-primary-50'
+                      ? 'bg-primary-900 text-white'
+                      : 'text-warm-600 hover:text-primary-900 hover:bg-warm-100'
                   }`
                 }
               >
@@ -129,10 +129,10 @@ export function AppShell() {
                   onClick={toggleExercises}
                   aria-expanded={exercisesOpen}
                   aria-haspopup="menu"
-                  className={`tap-target rounded-full px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-all inline-flex items-center gap-1.5 ${
+                  className={`tap-target inline-flex items-center gap-1.5 rounded-full px-4 text-[0.95rem] font-semibold whitespace-nowrap transition-colors ${
                     onGamePage
-                      ? 'bg-primary-700 text-white'
-                      : 'text-warm-500 hover:text-primary-700 hover:bg-primary-50'
+                      ? 'bg-primary-900 text-white'
+                      : 'text-warm-600 hover:text-primary-900 hover:bg-warm-100'
                   }`}
                 >
                   {t(settings.language, 'dash.exercises')}
@@ -147,7 +147,7 @@ export function AppShell() {
                   <div
                     role="menu"
                     style={{ top: menuPos.top, left: menuPos.left }}
-                    className="fixed w-72 rounded-2xl border border-warm-200 bg-white shadow-elevated p-2 z-50 animate-scale-in"
+                    className="fixed w-80 rounded-2xl border border-warm-200 bg-white shadow-elevated p-2 z-50 animate-scale-in"
                   >
                     {games.map((game) => (
                       <Link
@@ -155,16 +155,16 @@ export function AppShell() {
                         to={game.path}
                         role="menuitem"
                         onClick={() => setExercisesOpen(false)}
-                        className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-primary-50 transition-colors group"
+                        className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-warm-100 transition-colors group"
                       >
-                        <span className="w-9 h-9 rounded-xl bg-primary-100 text-primary-700 flex items-center justify-center flex-shrink-0 group-hover:bg-primary-700 group-hover:text-white transition-colors">
+                        <span className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${EXERCISE_THEME[game.id].chip} ${EXERCISE_THEME[game.id].ink}`}>
                           <GameIcon game={game.id} className="w-5 h-5" />
                         </span>
                         <span>
-                          <span className="block text-sm font-semibold text-warm-800">
+                          <span className="block font-bold text-primary-900">
                             {GAME_LABELS[game.id]}
                           </span>
-                          <span className="block text-xs text-warm-400 leading-snug">
+                          <span className="block text-sm text-warm-600 leading-snug">
                             {game.description}
                           </span>
                         </span>
@@ -180,10 +180,10 @@ export function AppShell() {
                   to={to}
                   end={end}
                   className={({ isActive }) =>
-                    `tap-target rounded-full px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-all ${
+                    `tap-target flex-shrink-0 inline-flex items-center rounded-full px-4 text-[0.95rem] font-semibold whitespace-nowrap transition-colors ${
                       isActive
-                        ? 'bg-primary-700 text-white'
-                        : 'text-warm-500 hover:text-primary-700 hover:bg-primary-50'
+                        ? 'bg-primary-900 text-white'
+                        : 'text-warm-600 hover:text-primary-900 hover:bg-warm-100'
                     }`
                   }
                 >
@@ -193,11 +193,11 @@ export function AppShell() {
             </nav>
 
             {/* Right actions */}
-            <div className="flex items-center gap-2 flex-shrink-0">
-              <label className="hidden md:flex items-center gap-1 text-xs text-warm-500">
+            <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+              <label className="hidden md:flex items-center gap-2 text-sm text-warm-600">
                 {t(settings.language, 'lang.label')}
                 <select
-                  className="border border-warm-200 rounded px-1 py-0.5 bg-white"
+                  className="border border-warm-200 rounded-lg px-2 py-1 bg-white text-warm-800"
                   value={settings.language}
                   onChange={(e) => updateSettings({ language: e.target.value })}
                 >
@@ -208,12 +208,18 @@ export function AppShell() {
               </label>
               <button
                 type="button"
-                className={`btn-ghost text-xs ${voiceState.listening ? 'bg-primary-100 text-primary-700' : ''}`}
+                className={`btn-ghost text-sm gap-1.5 ${voiceState.listening ? 'bg-accent-100 text-accent-700' : ''} disabled:opacity-40`}
                 onClick={() => (voiceState.listening ? stopVoice() : startVoice())}
                 title={voiceState.supported ? '' : t(settings.language, 'voice.unsupported')}
                 disabled={!voiceState.supported || !settings.voiceActionsEnabled}
               >
-                {voiceState.listening ? t(settings.language, 'voice.stop') : t(settings.language, 'voice.listen')}
+                <svg viewBox="0 0 20 20" className={`w-4 h-4 ${voiceState.listening ? 'animate-pulse-soft' : ''}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+                  <rect x="7" y="2.5" width="6" height="10" rx="3" />
+                  <path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5" />
+                </svg>
+                <span className="sr-only sm:not-sr-only">
+                  {voiceState.listening ? t(settings.language, 'voice.stop') : t(settings.language, 'voice.listen')}
+                </span>
               </button>
               {/* Logo already links back to the landing page */}
             </div>
@@ -225,8 +231,8 @@ export function AppShell() {
       <main className="flex-1 flex flex-col">
         {showReminder && (
           <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-4">
-            <div className="card p-3 border-accent-200 bg-accent-50">
-              <p className="text-sm text-accent-900">
+            <div className="rounded-2xl px-4 py-3 bg-signal-100 border border-signal-300">
+              <p className="text-primary-900">
                 {t(settings.language, 'reminder.daily')}
               </p>
             </div>
@@ -243,10 +249,10 @@ export function AppShell() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-warm-200 bg-white py-4">
+      <footer className="border-t border-warm-200 py-6">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-center text-xs text-warm-400">
-            NeuroRecover — Camera-based hand rehabilitation for stroke recovery
+          <p className="text-center text-sm text-warm-500">
+            NeuroRecover supports rehabilitation and is not a medical device.
           </p>
         </div>
       </footer>

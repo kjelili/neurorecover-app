@@ -9,6 +9,7 @@ import { useAppSettings } from '../context/AppSettingsContext';
 import { getActiveProfile } from '../utils/patientProfiles';
 import { t } from '../utils/i18n';
 import { GameIcon } from '../components/GameIcon';
+import { EXERCISE_THEME } from '../config/exerciseTheme';
 
 function formatDate(ts: number) {
   return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -43,121 +44,127 @@ export function Dashboard() {
 
   return (
     <div className="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-      <div className="max-w-5xl mx-auto">
+      <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="section-title mb-1">
+          <h1 className="font-display font-extrabold text-4xl sm:text-5xl text-primary-900 tracking-[-0.03em] leading-[1.05] mb-2">
             {new Date().getHours() < 12
               ? t(settings.language, 'dash.greetingMorning')
               : new Date().getHours() < 18
                 ? t(settings.language, 'dash.greetingAfternoon')
                 : t(settings.language, 'dash.greetingEvening')}
+            {settings.displayName ? `, ${settings.displayName}` : ''}
           </h1>
-          <p className="text-warm-500">
+          <p className="text-lg text-warm-600">
             {totalSessions === 0
               ? t(settings.language, 'dash.startFirst')
               : t(settings.language, 'dash.completed', { count: totalSessions })}
           </p>
-          <p className="text-sm text-primary-700 mt-1">
-            {t(settings.language, 'common.activeProfile')}: {activeProfile.name}{settings.displayName ? ` • ${settings.displayName}` : ''}
+          <p className="text-sm text-warm-500 mt-1">
+            {t(settings.language, 'common.activeProfile')}: <span className="font-semibold text-primary-700">{activeProfile.name}</span>
           </p>
         </div>
 
         {lastSessionDaysAgo != null && lastSessionDaysAgo >= 2 && (
-          <div className="card p-4 mb-6 border-accent-200 bg-accent-50">
-            <p className="text-sm text-accent-800">
-              It has been {lastSessionDaysAgo} days since your last session. A short 2-minute session today can help maintain momentum.
+          <div className="rounded-2xl px-5 py-4 mb-6 bg-signal-100 border border-signal-300">
+            <p className="text-primary-900">
+              It has been {lastSessionDaysAgo} days since your last session. A short 2-minute session today helps keep your progress going.
             </p>
           </div>
         )}
 
-        {/* Stats row */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <div className="card p-4 sm:p-5">
-            <p className="text-warm-400 text-xs font-medium uppercase tracking-wider mb-1">{t(settings.language, 'dash.thisWeek')}</p>
-            <div className="flex items-end gap-1">
-              <span className={`font-display font-bold text-2xl ${sessionsThisWeek.length >= weeklyGoal ? 'text-green-600' : 'text-warm-800'}`}>
-                {sessionsThisWeek.length}
-              </span>
-              <span className="text-warm-400 text-sm mb-0.5">/ {weeklyGoal}</span>
-            </div>
-            {sessionsThisWeek.length >= weeklyGoal && (
-              <p className="text-green-600 text-xs font-medium mt-1">Goal reached!</p>
-            )}
-          </div>
-
-          <div className="card p-4 sm:p-5">
-            <p className="text-warm-400 text-xs font-medium uppercase tracking-wider mb-1">{t(settings.language, 'dash.streak')}</p>
-            <div className="flex items-end gap-1">
-              <span className="font-display font-bold text-2xl text-warm-800">{streak}</span>
-              <span className="text-warm-400 text-sm mb-0.5">day{streak !== 1 ? 's' : ''}</span>
-            </div>
-          </div>
-
-          <div className="card p-4 sm:p-5">
-            <p className="text-warm-400 text-xs font-medium uppercase tracking-wider mb-1">{t(settings.language, 'dash.totalTime')}</p>
-            <div className="flex items-end gap-1">
-              <span className="font-display font-bold text-2xl text-warm-800">{Math.round(totalMinutes)}</span>
-              <span className="text-warm-400 text-sm mb-0.5">min</span>
-            </div>
-          </div>
-
-          <div className="card p-4 sm:p-5">
-            <p className="text-warm-400 text-xs font-medium uppercase tracking-wider mb-1">{t(settings.language, 'dash.sessions')}</p>
-            <span className="font-display font-bold text-2xl text-warm-800">{totalSessions}</span>
-          </div>
-        </div>
-
-        {/* Quality */}
-        {recentSessions.length > 0 && (
-          <div className="card p-5 mb-8">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-warm-400 text-xs font-medium uppercase tracking-wider mb-1">Recovery quality (last 10)</p>
-                <p className="font-display font-bold text-3xl text-primary-700">{averageQuality}/100</p>
+        {/* Stats panel */}
+        <section aria-label="Your week" className="rounded-[24px] bg-primary-900 text-white mb-10 overflow-hidden">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-primary-800">
+            <div className="bg-primary-900 p-5 sm:p-6">
+              <p className="text-primary-300 text-sm mb-1">{t(settings.language, 'dash.thisWeek')}</p>
+              <p className="flex items-baseline gap-1.5">
+                <span className={`font-display font-bold text-4xl tabular-nums ${sessionsThisWeek.length >= weeklyGoal ? 'text-putty-green' : 'text-white'}`}>
+                  {sessionsThisWeek.length}
+                </span>
+                <span className="text-primary-300">of {weeklyGoal}</span>
+              </p>
+              <div className="mt-3 h-2 rounded-full bg-primary-800 overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={weeklyGoal} aria-valuenow={sessionsThisWeek.length} aria-label="Weekly goal">
+                <div className="h-full rounded-full bg-signal-400 transition-[width] duration-500" style={{ width: `${Math.min(100, (sessionsThisWeek.length / Math.max(1, weeklyGoal)) * 100)}%` }} />
               </div>
-              <div className={`badge ${averageQuality >= 70 ? 'bg-green-100 text-green-700' : averageQuality >= 45 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'}`}>
-                {averageQuality >= 70 ? 'Strong trend' : averageQuality >= 45 ? 'Building' : 'Needs consistency'}
-              </div>
+              {sessionsThisWeek.length >= weeklyGoal && (
+                <p className="text-putty-green text-sm font-semibold mt-2">Weekly goal reached</p>
+              )}
+            </div>
+            <div className="bg-primary-900 p-5 sm:p-6">
+              <p className="text-primary-300 text-sm mb-1">{t(settings.language, 'dash.streak')}</p>
+              <p className="flex items-baseline gap-1.5">
+                <span className="font-display font-bold text-4xl tabular-nums">{streak}</span>
+                <span className="text-primary-300">day{streak !== 1 ? 's' : ''}</span>
+              </p>
+            </div>
+            <div className="bg-primary-900 p-5 sm:p-6">
+              <p className="text-primary-300 text-sm mb-1">{t(settings.language, 'dash.totalTime')}</p>
+              <p className="flex items-baseline gap-1.5">
+                <span className="font-display font-bold text-4xl tabular-nums">{Math.round(totalMinutes)}</span>
+                <span className="text-primary-300">min</span>
+              </p>
+            </div>
+            <div className="bg-primary-900 p-5 sm:p-6">
+              <p className="text-primary-300 text-sm mb-1">
+                {recentSessions.length > 0 ? 'Recovery quality' : t(settings.language, 'dash.sessions')}
+              </p>
+              {recentSessions.length > 0 ? (
+                <>
+                  <p className="flex items-baseline gap-1.5">
+                    <span className="font-display font-bold text-4xl tabular-nums text-signal-400">{averageQuality}</span>
+                    <span className="text-primary-300">/ 100</span>
+                  </p>
+                  <p className="text-sm text-primary-200 mt-1">
+                    {averageQuality >= 70 ? 'Strong trend' : averageQuality >= 45 ? 'Building' : 'Needs consistency'} · last {recentSessions.length}
+                  </p>
+                </>
+              ) : (
+                <span className="font-display font-bold text-4xl tabular-nums">{totalSessions}</span>
+              )}
             </div>
           </div>
-        )}
+        </section>
 
         {/* Exercises grid */}
-        <div className="mb-8">
-          <h2 className="font-display font-semibold text-lg text-warm-800 mb-4">{t(settings.language, 'dash.exercises')}</h2>
-          <div className="grid sm:grid-cols-3 gap-4">
-            {games.map((game) => (
-              <Link
-                key={game.id}
-                to={game.path}
-                className="card-hover p-6 group"
-              >
-                <span className="w-12 h-12 rounded-2xl bg-primary-100 text-primary-700 flex items-center justify-center mb-4 group-hover:bg-primary-700 group-hover:text-white transition-colors">
-                  <GameIcon game={game.id} className="w-6 h-6" />
-                </span>
-                <h3 className="font-display font-semibold text-warm-900 mb-1 group-hover:text-primary-700 transition-colors">
-                  {game.label}
-                </h3>
-                <p className="text-warm-400 text-sm leading-relaxed">{game.description}</p>
-                <div className="mt-4 flex items-center gap-1 text-primary-600 text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-                  <span>{t(settings.language, 'progress.goExercises')}</span>
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                  </svg>
-                </div>
-              </Link>
-            ))}
+        <section className="mb-10">
+          <h2 className="font-display font-bold text-2xl text-primary-900 tracking-tight mb-4">{t(settings.language, 'dash.exercises')}</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-6 gap-4">
+            {games.map((game, i) => {
+              const theme = EXERCISE_THEME[game.id];
+              return (
+                <Link
+                  key={game.id}
+                  to={game.path}
+                  className={`group relative rounded-[22px] p-6 border border-transparent hover:border-primary-900/15 hover:shadow-card transition-[box-shadow,border-color] ${theme.tile} ${i < 2 ? 'lg:col-span-3' : 'lg:col-span-2'} ${games.length % 2 === 1 && i === games.length - 1 ? 'sm:col-span-2' : ''}`}
+                >
+                  <div className="flex items-start justify-between mb-5">
+                    <span className={`w-14 h-14 rounded-[18px] flex items-center justify-center ${theme.chip} ${theme.ink} transition-transform duration-200 group-hover:-rotate-6`}>
+                      <GameIcon game={game.id} className="w-7 h-7" strokeWidth={2} />
+                    </span>
+                    <span className="text-sm font-semibold text-primary-800 bg-white/70 rounded-full px-2.5 py-0.5">{theme.trains}</span>
+                  </div>
+                  <h3 className="font-display font-bold text-xl text-primary-900 mb-1">{game.label}</h3>
+                  <p className="text-warm-700 leading-relaxed">{game.description}</p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 font-bold text-primary-900">
+                    Start
+                    <svg viewBox="0 0 20 20" className="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <path d="M4 10h11M11 5l5 5-5 5" />
+                    </svg>
+                  </span>
+                </Link>
+              );
+            })}
           </div>
-        </div>
+        </section>
 
         {/* Last session */}
         {lastSession && typeof lastSession.endedAt === 'number' && (
           <div className="mb-8">
-            <h2 className="font-display font-semibold text-lg text-warm-800 mb-4">{t(settings.language, 'dash.lastSession')}</h2>
+            <h2 className="font-display font-bold text-2xl text-primary-900 tracking-tight mb-4">{t(settings.language, 'dash.lastSession')}</h2>
             <div className="card p-5 flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-primary-100 text-primary-700 flex items-center justify-center">
+                <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${EXERCISE_THEME[lastSession.game].chip} ${EXERCISE_THEME[lastSession.game].ink}`}>
                   <GameIcon game={lastSession.game} className="w-5 h-5" />
                 </div>
                 <div>
@@ -177,19 +184,19 @@ export function Dashboard() {
         {recentSessions.length > 1 && (
           <div className="mb-8">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-display font-semibold text-lg text-warm-800">{t(settings.language, 'dash.recentActivity')}</h2>
+              <h2 className="font-display font-bold text-2xl text-primary-900 tracking-tight">{t(settings.language, 'dash.recentActivity')}</h2>
               <Link to="/app/progress" className="text-sm text-primary-600 font-medium hover:text-primary-700">
-                {t(settings.language, 'dash.viewAll')} →
+                {t(settings.language, 'dash.viewAll')}
               </Link>
             </div>
             <div className="card overflow-hidden">
               {recentSessions.filter(s => s != null && typeof s.endedAt === 'number').slice(0, 5).map((s, i) => (
                 <div key={s.id} className={`flex items-center justify-between px-5 py-3 ${i > 0 ? 'border-t border-warm-100' : ''}`}>
                   <div className="flex items-center gap-3">
-                    <span className="w-8 h-8 rounded-lg bg-primary-100 text-primary-700 flex items-center justify-center flex-shrink-0">
+                    <span className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${EXERCISE_THEME[s.game].chip} ${EXERCISE_THEME[s.game].ink}`}>
                       <GameIcon game={s.game} className="w-4 h-4" />
                     </span>
-                    <span className="text-warm-700 text-sm font-medium capitalize">{s.game.replace(/-/g, ' ')}</span>
+                    <span className="text-warm-800 font-semibold">{GAME_LABELS[s.game]}</span>
                   </div>
                   <div className="flex items-center gap-4">
                     <span className="text-warm-500 text-sm">
@@ -204,10 +211,12 @@ export function Dashboard() {
         )}
 
         {/* Tip */}
-        <div className="card p-5 bg-primary-50 border-primary-100 mb-8">
+        <div className="rounded-2xl p-5 bg-white border border-warm-200 mb-8">
           <div className="flex gap-3">
-            <span className="text-xl flex-shrink-0">💡</span>
-            <p className="text-sm text-primary-900">
+            <svg viewBox="0 0 24 24" className="w-6 h-6 flex-shrink-0 text-signal-600" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z" />
+            </svg>
+            <p className="text-warm-800">
               <strong>Tip:</strong> For best results, position your hand in view of the camera with good lighting. 
               You can also tap or click to play if the camera is unavailable.
             </p>
@@ -215,7 +224,7 @@ export function Dashboard() {
         </div>
 
         <div className="card p-5">
-          <h2 className="font-display font-semibold text-lg text-warm-800 mb-3">{t(settings.language, 'dash.recommendedNext')}</h2>
+          <h2 className="font-display font-bold text-xl text-primary-900 tracking-tight mb-3">{t(settings.language, 'dash.recommendedNext')}</h2>
           <div className="space-y-3">
             {recommendations.map((rec) => (
               <div key={rec.title} className="border border-warm-200 rounded-xl p-3 bg-white">
@@ -229,7 +238,7 @@ export function Dashboard() {
                         : 'bg-green-100 text-green-700'
                   }`}
                   >
-                    {rec.priority}
+                    {rec.priority.charAt(0).toUpperCase() + rec.priority.slice(1)}
                   </span>
                 </div>
                 <p className="text-sm text-warm-500">{rec.detail}</p>
@@ -239,7 +248,7 @@ export function Dashboard() {
         </div>
 
         <div className="card p-5 mt-8">
-          <h2 className="font-display font-semibold text-lg text-warm-800 mb-3">{t(settings.language, 'dash.riskAlerts')}</h2>
+          <h2 className="font-display font-bold text-xl text-primary-900 tracking-tight mb-3">{t(settings.language, 'dash.riskAlerts')}</h2>
           <div className="space-y-3">
             {riskAlerts.map((alert) => (
               <div key={alert.id} className="border border-warm-200 rounded-xl p-3 bg-white">
@@ -253,7 +262,7 @@ export function Dashboard() {
                         : 'bg-green-100 text-green-700'
                   }`}
                   >
-                    {alert.severity}
+                    {alert.severity.charAt(0).toUpperCase() + alert.severity.slice(1)}
                   </span>
                 </div>
                 <p className="text-sm text-warm-500">{alert.detail}</p>

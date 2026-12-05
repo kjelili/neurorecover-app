@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAppSettings } from '../context/AppSettingsContext';
 import { logAuditEvent } from '../utils/governance';
 import { t } from '../utils/i18n';
+import { BrandMark } from '../components/BrandMark';
 
 export function Onboarding() {
   const navigate = useNavigate();
@@ -11,64 +12,109 @@ export function Onboarding() {
   const [role, setRole] = useState(settings.userRole);
   const [consent, setConsent] = useState(settings.consentAccepted);
 
+  const roles: Array<{ value: typeof role; label: string }> = [
+    { value: 'patient', label: t(settings.language, 'onboarding.rolePatient') },
+    { value: 'therapist', label: t(settings.language, 'onboarding.roleTherapist') },
+    { value: 'admin', label: t(settings.language, 'onboarding.roleAdmin') },
+  ];
+
+  const finish = () => {
+    updateSettings({
+      displayName: name.trim(),
+      userRole: role,
+      consentAccepted: consent,
+      onboardingCompleted: true,
+      therapistMode: role !== 'patient',
+    });
+    logAuditEvent('consent.accepted', 'User completed onboarding and accepted consent.');
+    navigate('/app');
+  };
+
   return (
-    <div className="min-h-screen bg-warm-50 px-4 py-10">
-      <div className="max-w-2xl mx-auto card p-6 sm:p-8">
-        <h1 className="section-title mb-2">{t(settings.language, 'onboarding.title')}</h1>
-        <p className="text-sm text-warm-500 mb-6">
-          {t(settings.language, 'onboarding.desc')}
-        </p>
+    <div className="min-h-screen bg-warm-50 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <aside className="bg-primary-900 text-white px-6 py-8 sm:px-10 lg:py-12 flex flex-col">
+        <Link to="/" aria-label="NeuroRecover home" className="self-start">
+          <BrandMark tone="light" />
+        </Link>
+        <div className="mt-10 lg:mt-auto lg:mb-auto max-w-md">
+          <p className="font-display font-extrabold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.02] mb-4">
+            Set up once. Then straight into your first session.
+          </p>
+          <p className="text-primary-200 text-lg hidden sm:block">
+            Everything you enter here stays on this device.
+          </p>
+        </div>
+      </aside>
 
-        <div className="space-y-4">
-          <label className="text-sm text-warm-500 block">
-            {t(settings.language, 'onboarding.displayName')}
-            <input
-              className="input-field mt-1"
-              value={name}
-              onChange={(e) => setName(e.target.value.slice(0, 40))}
-              placeholder={t(settings.language, 'onboarding.displayName')}
-            />
-          </label>
+      <main className="px-6 py-10 sm:px-10 lg:py-16 flex items-center">
+        <div className="w-full max-w-xl mx-auto">
+          <h1 className="font-display font-bold text-3xl sm:text-4xl text-primary-900 tracking-tight mb-2">{t(settings.language, 'onboarding.title')}</h1>
+          <p className="text-warm-600 text-lg mb-8">
+            {t(settings.language, 'onboarding.desc')}
+          </p>
 
-          <label className="text-sm text-warm-500 block">
-            {t(settings.language, 'onboarding.role')}
-            <select className="input-field mt-1" value={role} onChange={(e) => setRole(e.target.value as typeof role)}>
-              <option value="patient">{t(settings.language, 'onboarding.rolePatient')}</option>
-              <option value="therapist">{t(settings.language, 'onboarding.roleTherapist')}</option>
-              <option value="admin">{t(settings.language, 'onboarding.roleAdmin')}</option>
-            </select>
-          </label>
+          <div className="space-y-7">
+            <label className="block">
+              <span className="block font-semibold text-primary-900 mb-2">{t(settings.language, 'onboarding.displayName')}</span>
+              <input
+                className="input-field bg-white text-lg"
+                value={name}
+                onChange={(e) => setName(e.target.value.slice(0, 40))}
+                placeholder="e.g. Ada"
+                autoComplete="given-name"
+              />
+            </label>
 
-          <label className="flex items-start gap-2 text-sm text-warm-600">
-            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-4 w-4" />
-            <span>
-              {t(settings.language, 'onboarding.consentText')}
-            </span>
-          </label>
+            <fieldset>
+              <legend className="font-semibold text-primary-900 mb-2">{t(settings.language, 'onboarding.role')}</legend>
+              <div className="grid sm:grid-cols-3 gap-3">
+                {roles.map((r) => (
+                  <label
+                    key={r.value}
+                    className={`tap-target cursor-pointer rounded-2xl border-2 px-4 py-3.5 font-semibold transition-colors flex items-center gap-3 ${
+                      role === r.value
+                        ? 'border-primary-900 bg-white text-primary-900'
+                        : 'border-warm-200 bg-white/60 text-warm-700 hover:border-warm-300'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="role"
+                      value={r.value}
+                      checked={role === r.value}
+                      onChange={() => setRole(r.value)}
+                      className="w-4 h-4 accent-primary-900"
+                    />
+                    {r.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
 
-          <div className="flex flex-wrap gap-2 pt-2">
-            <button
-              type="button"
-              className="btn-primary text-sm"
-              disabled={!consent}
-              onClick={() => {
-                updateSettings({
-                  displayName: name.trim(),
-                  userRole: role,
-                  consentAccepted: consent,
-                  onboardingCompleted: true,
-                  therapistMode: role !== 'patient',
-                });
-                logAuditEvent('consent.accepted', 'User completed onboarding and accepted consent.');
-                navigate('/app');
-              }}
-            >
-              {t(settings.language, 'onboarding.finish')}
-            </button>
-            <Link to="/" className="btn-ghost text-sm">{t(settings.language, 'onboarding.backLanding')}</Link>
+            <label className="flex items-start gap-3 rounded-2xl bg-white border border-warm-200 p-4 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={consent}
+                onChange={(e) => setConsent(e.target.checked)}
+                className="mt-1 h-5 w-5 flex-shrink-0 accent-primary-900"
+              />
+              <span className="text-warm-700 leading-relaxed">
+                {t(settings.language, 'onboarding.consentText')}
+              </span>
+            </label>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button type="button" className="btn-primary text-lg !px-8" disabled={!consent} onClick={finish}>
+                {t(settings.language, 'onboarding.finish')}
+              </button>
+              <Link to="/" className="btn-ghost">{t(settings.language, 'onboarding.backLanding')}</Link>
+            </div>
+            {!consent && (
+              <p className="text-sm text-warm-500">Tick the consent box to continue.</p>
+            )}
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

@@ -10,7 +10,7 @@ import { speak } from '../utils/voiceCoach';
 import { getSpeechLocale, t } from '../utils/i18n';
 
 const ENCOURAGEMENTS = ['Nice pinch!', 'Great reach!', 'Keep going!', 'Well done!'];
-const COLORS = ['#07c4af', '#20e0c8', '#52f5dc', '#029e8f', '#f96b45', '#ff8a6b'];
+const COLORS = ['#4a86e8', '#ffcb47', '#f0605d', '#36b37e', '#9b87f5', '#2c768f'];
 
 interface Bubble { id: number; x: number; y: number; r: number; color: string; }
 

@@ -1,65 +1,177 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAppSettings } from '../context/AppSettingsContext';
 import { t } from '../utils/i18n';
 import { GameIcon } from '../components/GameIcon';
+import { BrandMark } from '../components/BrandMark';
+import { EXERCISE_THEME } from '../config/exerciseTheme';
 import type { GameType } from '../types/session';
 
 /* ------------------------------------------------------------------ */
-/* Hand-landmark illustration (code-drawn, on-brand)                   */
+/* Hand model: 21 landmarks, interpolated between a fist and open palm */
 /* ------------------------------------------------------------------ */
 
-const HAND_CHAINS: number[][][] = [
-  // thumb
-  [[150, 282], [112, 236], [86, 206], [66, 180], [52, 158]],
-  // index
-  [[150, 282], [134, 208], [128, 152], [125, 108], [123, 72]],
-  // middle
-  [[150, 282], [153, 202], [154, 142], [154, 98], [154, 62]],
-  // ring
-  [[150, 282], [172, 208], [180, 152], [185, 110], [188, 78]],
-  // pinky
-  [[150, 282], [192, 220], [206, 178], [217, 142], [226, 112]],
+type Pt = [number, number];
+
+// Open palm (wrist, then four joints per digit), in a 300x300 box.
+const OPEN: Pt[][] = [
+  [[150, 282], [112, 236], [86, 206], [66, 180], [52, 158]], // thumb
+  [[150, 282], [134, 208], [128, 152], [125, 108], [123, 72]], // index
+  [[150, 282], [153, 202], [154, 142], [154, 98], [154, 62]], // middle
+  [[150, 282], [172, 208], [180, 152], [185, 110], [188, 78]], // ring
+  [[150, 282], [192, 220], [206, 178], [217, 142], [226, 112]], // pinky
 ];
 
-function HandIllustration() {
+// Closed fist: fingers fold back over the knuckles, thumb wraps across.
+const FIST: Pt[][] = OPEN.map((chain, i) => {
+  if (i === 0) return [[150, 282], [116, 238], [104, 216], [118, 202], [138, 206]];
+  const mcp = chain[1];
+  const scale = [0, 1, 0.5, 0.16, -0.14];
+  return chain.map((p, k) => {
+    if (k < 2) return p;
+    const x = mcp[0] + (p[0] - mcp[0]) * scale[k];
+    const y = mcp[1] + (p[1] - mcp[1]) * scale[k];
+    return [x + (150 - x) * (k === 4 ? 0.18 : 0.06), y] as Pt;
+  });
+});
+
+function lerp(a: number, b: number, t: number) {
+  return a + (b - a) * t;
+}
+
+function pose(t: number): Pt[][] {
+  return OPEN.map((chain, i) => chain.map((p, k) => [lerp(FIST[i][k][0], p[0], t), lerp(FIST[i][k][1], p[1], t)] as Pt));
+}
+
+function chainPath(chain: Pt[]) {
+  return chain.map((p, j) => `${j === 0 ? 'M' : 'L'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+}
+
+function HandSkeleton({ openness }: { openness: number }) {
+  const chains = pose(openness);
+  const palm = [chains[1][1], chains[2][1], chains[3][1], chains[4][1]];
   return (
-    <svg viewBox="0 0 300 300" className="w-full h-full" aria-hidden>
-      {/* viewfinder corners */}
-      <g stroke="#1a4a48" strokeWidth="3" strokeLinecap="round" opacity="0.55">
-        <path d="M18 42V24a6 6 0 0 1 6-6h18" />
-        <path d="M258 18h18a6 6 0 0 1 6 6v18" />
-        <path d="M282 258v18a6 6 0 0 1-6 6h-18" />
-        <path d="M42 282H24a6 6 0 0 1-6-6v-18" />
+    <svg viewBox="34 46 232 244" className="w-full h-full" role="img" aria-label={`Hand skeleton, ${Math.round(openness * 100)} percent open`}>
+      {/* target: full extension */}
+      <g stroke="#82b4c5" strokeWidth="1.5" strokeDasharray="3 5" fill="none" opacity="0.45">
+        {OPEN.map((c, i) => <path key={i} d={chainPath(c)} />)}
       </g>
-      {/* skeleton lines */}
-      <g stroke="#1a4a48" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" opacity="0.85">
-        {HAND_CHAINS.map((chain, i) => (
-          <path key={i} d={chain.map((p, j) => `${j === 0 ? 'M' : 'L'}${p[0]} ${p[1]}`).join(' ')} />
-        ))}
-        {/* palm cross-links */}
-        <path d="M134 208 153 202 172 208 192 220" />
+      {/* live skeleton */}
+      <g stroke="#d9e9ee" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none">
+        {chains.map((c, i) => <path key={i} d={chainPath(c)} />)}
+        <path d={chainPath(palm)} />
       </g>
-      {/* joints */}
-      {HAND_CHAINS.map((chain, i) =>
-        chain.map((p, j) => {
-          const isTip = j === chain.length - 1;
+      {chains.map((c, i) =>
+        c.map((p, j) => {
+          if (i > 0 && j === 0) return null; // wrist drawn once
+          const tip = j === c.length - 1;
           return (
             <circle
               key={`${i}-${j}`}
               cx={p[0]}
               cy={p[1]}
-              r={isTip ? 6 : 4}
-              fill={isTip ? '#e85a3c' : '#ffffff'}
-              stroke={isTip ? '#e85a3c' : '#1a4a48'}
+              r={tip ? 6.5 : j === 0 ? 6 : 4}
+              fill={tip ? '#ffcb47' : '#0e2433'}
+              stroke={tip ? '#ffcb47' : '#d9e9ee'}
               strokeWidth="2.5"
-              className="animate-pulse-dot"
-              style={{ animationDelay: `${(i * 5 + j) * 0.09}s` }}
             />
           );
-        })
+        }),
       )}
     </svg>
+  );
+}
+
+function usePrefersReducedMotion() {
+  const [reduced] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+  );
+  return reduced || (typeof document !== 'undefined' && document.body.classList.contains('a11y-reduced-motion'));
+}
+
+function TrackingViewport() {
+  const reduced = usePrefersReducedMotion();
+  const [openness, setOpenness] = useState(reduced ? 0.82 : 0);
+  const touched = useRef(false);
+
+  // The one orchestrated moment on the page: the hand opens from a fist.
+  useEffect(() => {
+    if (reduced) return;
+    let raf = 0;
+    const delay = 500;
+    const duration = 2400;
+    const start = performance.now();
+    const tick = (now: number) => {
+      if (touched.current) return;
+      const x = Math.min(1, Math.max(0, (now - start - delay) / duration));
+      const eased = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      setOpenness(eased * 0.82);
+      if (x < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [reduced]);
+
+  const extension = Math.round(lerp(18, 80, openness));
+  const pct = Math.round(openness * 100);
+
+  return (
+    <div className="relative rounded-[28px] bg-primary-900 text-white shadow-elevated overflow-hidden">
+      {/* status bar */}
+      <div className="flex items-center justify-between px-5 pt-4 text-sm">
+        <span className="inline-flex items-center gap-2 text-primary-100">
+          <span className="w-2 h-2 rounded-full bg-putty-green" aria-hidden />
+          Tracking right hand
+        </span>
+        <span className="text-primary-300 tabular-nums">21 points</span>
+      </div>
+
+      {/* camera field */}
+      <div className="relative mx-5 mt-3 aspect-square rounded-2xl bg-[radial-gradient(circle_at_50%_40%,#174b5e_0%,#0e2433_70%)] overflow-hidden">
+        {!reduced && (
+          <div className="nr-scanline pointer-events-none absolute inset-x-0 h-1/3 bg-gradient-to-b from-transparent via-primary-300/10 to-transparent" aria-hidden />
+        )}
+        <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full" aria-hidden>
+          <g stroke="#82b4c5" strokeWidth="0.8" strokeLinecap="round" fill="none" opacity="0.7">
+            <path d="M6 16V8a2 2 0 0 1 2-2h8M84 6h8a2 2 0 0 1 2 2v8M94 84v8a2 2 0 0 1-2 2h-8M16 94H8a2 2 0 0 1-2-2v-8" />
+          </g>
+        </svg>
+        <div className="absolute inset-[6%]">
+          <HandSkeleton openness={openness} />
+        </div>
+      </div>
+
+      {/* readouts */}
+      <dl className="grid grid-cols-2 gap-px bg-primary-800 mt-5 border-t border-primary-800">
+        <div className="bg-primary-900 px-5 py-4">
+          <dt className="text-sm text-primary-300">Finger extension</dt>
+          <dd className="font-display font-bold text-3xl tabular-nums mt-0.5">{extension}°</dd>
+        </div>
+        <div className="bg-primary-900 px-5 py-4">
+          <dt className="text-sm text-primary-300">Hand openness</dt>
+          <dd className="font-display font-bold text-3xl tabular-nums mt-0.5 text-signal-400">{pct}%</dd>
+        </div>
+      </dl>
+
+      {/* user control */}
+      <label className="block px-5 pb-5 pt-1">
+        <span className="flex justify-between text-sm text-primary-200 mb-2">
+          <span>Drag to open and close the hand</span>
+        </span>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={pct}
+          onChange={(e) => {
+            touched.current = true;
+            setOpenness(Number(e.target.value) / 100);
+          }}
+          className="nr-range w-full"
+          aria-label="Hand openness"
+        />
+      </label>
+    </div>
   );
 }
 
@@ -67,51 +179,102 @@ function HandIllustration() {
 /* Content                                                             */
 /* ------------------------------------------------------------------ */
 
-const EXERCISES: Array<{ game: GameType; title: string; desc: string; cardClass: string; iconClass: string }> = [
+const EXERCISES: Array<{ game: GameType; title: string; path: string; desc: string }> = [
   {
     game: 'piano',
     title: 'Virtual Piano',
-    desc: 'Each finger mapped to a key. Guided tasks measure isolation, extension, and reaction time.',
-    cardClass: 'bg-white text-warm-900',
-    iconClass: 'bg-primary-100 text-primary-700',
+    path: '/app/piano',
+    desc: 'Each finger plays its own key. Guided tunes ask for one finger at a time and time how quickly you respond.',
   },
   {
     game: 'bubbles',
     title: 'Bubble Pop',
-    desc: 'Reach, pinch, and pop. Difficulty adapts in real time to your current ability level.',
-    cardClass: 'bg-accent-500 text-white',
-    iconClass: 'bg-white/20 text-white',
+    path: '/app/bubbles',
+    desc: 'Reach out and pinch to pop. Bubbles slow down or speed up to match how you are moving today.',
   },
   {
     game: 'grab-cup',
     title: 'Cup Grasp',
-    desc: 'Close your hand and hold to grip. Directly trains the cup-grasp pattern of daily living.',
-    cardClass: 'bg-primary-700 text-white',
-    iconClass: 'bg-white/15 text-white',
+    path: '/app/grab-cup',
+    desc: 'Close your hand and hold to lift the cup. Trains the grip you use for a mug, a rail or a door handle.',
   },
   {
     game: 'pour',
     title: 'Pour & Steady',
-    desc: 'Rotate your forearm to pour from a virtual teapot — pronation and supination with graded, spill-aware control.',
-    cardClass: 'bg-blush-200 text-warm-900',
-    iconClass: 'bg-white/70 text-primary-700',
+    path: '/app/pour',
+    desc: 'Turn your forearm to tip a teapot and fill each cup without spilling. Measures rotation in degrees.',
   },
   {
     game: 'mirror',
     title: 'Mirror Match',
-    desc: 'Virtual mirror therapy: move your stronger hand and guide its reflection — your recovering hand — to each target.',
-    cardClass: 'bg-marigold-400 text-warm-900',
-    iconClass: 'bg-white/60 text-primary-700',
+    path: '/app/mirror',
+    desc: 'Move your stronger hand and watch its reflection, your recovering hand, reach each target.',
   },
 ];
 
-const METRICS: Array<[string, string]> = [
-  ['Range of Motion', 'Finger extension measured frame-by-frame'],
-  ['Tremor Index', 'Micro-oscillations detected from wrist movement'],
-  ['Smoothness', 'Motion jerk analysis for movement quality'],
-  ['Reaction Time', 'Stimulus-to-response measurement in guided tasks'],
-  ['Rotation Range', 'Forearm pronation and supination in degrees'],
+const STEPS: Array<[string, string]> = [
+  ['Allow your camera', 'Hold your hand up in good light. The video is analysed on your device and never recorded or uploaded.'],
+  ['Play for two to five minutes', 'The game eases off when a movement is hard and steps up as it gets easier, so every session is the right challenge.'],
+  ['See what changed', 'Each session adds to your charts, so you can see gains in movement that are hard to notice day to day.'],
 ];
+
+const METRICS: Array<[string, string]> = [
+  ['Range of motion', 'How far each finger straightens, measured frame by frame.'],
+  ['Smoothness', 'How fluid a movement is, from analysis of jerk in the motion path.'],
+  ['Tremor', 'Small, rapid oscillations picked up at the wrist.'],
+  ['Reaction time', 'The gap between a cue on screen and your finger moving.'],
+  ['Forearm rotation', 'Turning palm-up and palm-down, in degrees.'],
+];
+
+// Example data for the chart: finger extension over eight weeks.
+const EXAMPLE_ROM = [34, 37, 36, 42, 47, 46, 53, 58, 57, 63, 66, 71];
+
+function ExampleChart() {
+  const w = 520;
+  const h = 220;
+  const pad = { l: 36, r: 12, t: 12, b: 28 };
+  const min = 20;
+  const max = 80;
+  const x = (i: number) => pad.l + (i / (EXAMPLE_ROM.length - 1)) * (w - pad.l - pad.r);
+  const y = (v: number) => pad.t + (1 - (v - min) / (max - min)) * (h - pad.t - pad.b);
+  const line = EXAMPLE_ROM.map((v, i) => `${i ? 'L' : 'M'}${x(i)} ${y(v)}`).join(' ');
+  const area = `${line} L${x(EXAMPLE_ROM.length - 1)} ${h - pad.b} L${x(0)} ${h - pad.b} Z`;
+  return (
+    <figure>
+      <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-auto" role="img" aria-label="Example chart: finger extension rises from 34 to 71 degrees over twelve sessions">
+        <defs>
+          <linearGradient id="romFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#ffcb47" stopOpacity="0.35" />
+            <stop offset="1" stopColor="#ffcb47" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {[20, 40, 60, 80].map((v) => (
+          <g key={v}>
+            <line x1={pad.l} x2={w - pad.r} y1={y(v)} y2={y(v)} stroke="#174b5e" strokeWidth="1" />
+            <text x={pad.l - 8} y={y(v) + 4} textAnchor="end" fontSize="12" fill="#82b4c5">{v}°</text>
+          </g>
+        ))}
+        <text x={pad.l} y={h - 6} fontSize="12" fill="#82b4c5">Session 1</text>
+        <text x={w - pad.r} y={h - 6} fontSize="12" fill="#82b4c5" textAnchor="end">Session 12</text>
+        <path d={area} fill="url(#romFill)" />
+        <path d={line} fill="none" stroke="#ffcb47" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+        <circle cx={x(EXAMPLE_ROM.length - 1)} cy={y(EXAMPLE_ROM[EXAMPLE_ROM.length - 1])} r="6" fill="#ffcb47" stroke="#0e2433" strokeWidth="3" />
+      </svg>
+      <figcaption className="text-sm text-primary-300 mt-3">
+        Example data. Finger extension across twelve sessions, as it appears on your Progress page.
+      </figcaption>
+    </figure>
+  );
+}
+
+function Check() {
+  return (
+    <svg viewBox="0 0 20 20" className="w-5 h-5 flex-shrink-0 text-putty-green" aria-hidden>
+      <circle cx="10" cy="10" r="9" fill="currentColor" opacity="0.18" />
+      <path d="m6 10.2 2.6 2.6L14 7.4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 /* ------------------------------------------------------------------ */
 /* Page                                                                */
@@ -119,252 +282,224 @@ const METRICS: Array<[string, string]> = [
 
 export function LandingPage() {
   const { settings } = useAppSettings();
-
-  // Scroll-reveal
-  useEffect(() => {
-    const els = Array.from(document.querySelectorAll('.reveal'));
-    if (!('IntersectionObserver' in window)) {
-      els.forEach((el) => el.classList.add('is-visible'));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            io.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12 }
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
+  const lang = settings.language;
 
   return (
-    <div className="min-h-screen bg-accent-50 text-warm-950 overflow-x-hidden">
+    <div className="min-h-screen bg-warm-50 text-warm-950 overflow-x-hidden">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 btn-primary">
+        Skip to content
+      </a>
+
       {/* Header */}
-      <header className="relative px-4 sm:px-6 lg:px-8">
-        <nav className="flex items-center justify-between max-w-6xl mx-auto py-5">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-primary-700 flex items-center justify-center">
-              <span className="text-white text-lg font-bold font-display">N</span>
-            </div>
-            <span className="font-display font-bold text-xl text-primary-800">NeuroRecover</span>
-          </div>
-          <div className="flex items-center gap-5">
-            <a href="#exercises" className="text-sm font-medium text-primary-700 hover:text-primary-800 hidden sm:inline">
-              Exercises
-            </a>
-            <a href="#how-it-works" className="text-sm font-medium text-primary-700 hover:text-primary-800 hidden sm:inline">
-              How it works
-            </a>
-            <Link to="/app" className="btn-primary text-sm !px-5 !py-2.5">
-              {t(settings.language, 'landing.open')}
+      <header className="px-5 sm:px-8">
+        <nav className="flex items-center justify-between max-w-6xl mx-auto py-5" aria-label="Main">
+          <Link to="/" aria-label="NeuroRecover home">
+            <BrandMark />
+          </Link>
+          <div className="flex items-center gap-1 sm:gap-6">
+            <a href="#exercises" className="hidden sm:inline font-semibold text-primary-800 hover:text-primary-600">Exercises</a>
+            <a href="#how-it-works" className="hidden sm:inline font-semibold text-primary-800 hover:text-primary-600">How it works</a>
+            <a href="#therapists" className="hidden md:inline font-semibold text-primary-800 hover:text-primary-600">For therapists</a>
+            <Link to="/app" className="btn-primary !px-5 !py-2.5 text-[0.95rem]">
+              {t(lang, 'landing.open')}
             </Link>
           </div>
         </nav>
       </header>
 
-      {/* Hero */}
-      <section className="relative px-4 sm:px-6 lg:px-8 pt-10 pb-20 sm:pt-16 sm:pb-28">
-        <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 items-center">
-          <div className="reveal">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white border border-accent-200 px-4 py-1.5 mb-7 shadow-soft">
-              <span className="w-2 h-2 rounded-full bg-accent-500 animate-pulse-dot" />
-              <span className="text-xs font-semibold text-primary-700 tracking-wide">
-                {t(settings.language, 'landing.badge')}
-              </span>
-            </div>
-            <h1 className="font-display font-semibold text-5xl sm:text-6xl lg:text-[4.2rem] leading-[1.08] tracking-tight text-primary-800 mb-6">
-              Recovery is hard.
-              <br />
-              Make it <span className="underline-wavy text-accent-500 italic">play.</span>
-            </h1>
-            <p className="text-lg text-warm-600 leading-relaxed max-w-lg mb-9">
-              NeuroRecover turns repetitive hand therapy into adaptive games, using only your device
-              camera. No wearables, no clinic visits, no accounts — just you, rebuilding movement
-              one session at a time.
-            </p>
-            <div className="flex flex-wrap gap-4 mb-6">
-              <Link to="/app" className="btn-primary text-base">
-                {t(settings.language, 'landing.cta1')}
-              </Link>
-              <a href="#how-it-works" className="btn-secondary text-base">
-                {t(settings.language, 'landing.cta2')}
-              </a>
-            </div>
-            <p className="text-warm-400 text-sm">
-              No account needed · Works on any device with a camera · Data stays on your device
-            </p>
-          </div>
-
-          {/* Illustration */}
-          <div className="relative reveal hidden lg:block" style={{ transitionDelay: '0.15s' }}>
-            {/* organic blobs */}
-            <div className="absolute -top-8 -right-6 w-72 h-72 bg-blush-200 rounded-[46%_54%_60%_40%/50%_45%_55%_50%] animate-floaty-slow" aria-hidden />
-            <div className="absolute -bottom-10 -left-4 w-56 h-56 bg-primary-200 rounded-[55%_45%_42%_58%/48%_56%_44%_52%] animate-floaty" aria-hidden />
-            <div className="absolute top-6 left-10 w-10 h-10 rounded-full bg-marigold-400 animate-floaty" aria-hidden />
-            <div className="absolute bottom-16 right-4 w-6 h-6 rounded-full bg-accent-400 animate-floaty-slow" aria-hidden />
-            {/* tracking card */}
-            <div className="relative mx-auto w-[22rem] h-[22rem] bg-white rounded-[2rem] shadow-elevated p-6 animate-floaty">
-              <HandIllustration />
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 badge bg-primary-50 text-primary-700 border border-primary-100">
-                21 landmarks · 30+ fps
+      <main id="main">
+        {/* Hero */}
+        <section className="px-5 sm:px-8 pt-6 pb-20 sm:pt-12 lg:pb-28">
+          <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.15fr_1fr] gap-12 lg:gap-16 items-center">
+            <div>
+              <h1 className="font-display font-extrabold text-primary-900 tracking-[-0.035em] leading-[0.95] text-[3.4rem] sm:text-7xl lg:text-[5.6rem] mb-7">
+                Watch your hand come&nbsp;back.
+              </h1>
+              <p className="text-lg sm:text-xl text-warm-700 leading-relaxed max-w-[34rem] mb-9">
+                NeuroRecover turns hand therapy after a stroke into five short games. Your camera
+                tracks 21 points on your hand and measures the progress you can't always feel.
+              </p>
+              <div className="flex flex-wrap gap-3 mb-9">
+                <Link to="/app" className="btn-primary text-lg !px-8 !py-3.5">
+                  {t(lang, 'landing.cta1')}
+                </Link>
+                <a href="#exercises" className="btn-secondary text-lg !px-8 !py-3.5">
+                  See the exercises
+                </a>
               </div>
+              <ul className="flex flex-wrap gap-x-6 gap-y-2 text-warm-700">
+                <li className="flex items-center gap-2"><Check />No wearables</li>
+                <li className="flex items-center gap-2"><Check />No account</li>
+                <li className="flex items-center gap-2"><Check />Data stays on your device</li>
+              </ul>
+            </div>
+
+            <div className="w-full max-w-[26rem] mx-auto lg:max-w-none">
+              <TrackingViewport />
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Stats strip */}
-      <section className="bg-white border-y border-accent-100 py-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center reveal">
-            {[
-              ['5', 'Targeted exercises'],
-              ['21', 'Hand landmarks tracked'],
-              ['< 2s', 'Response latency'],
-              ['100%', 'Private & offline'],
-            ].map(([value, label]) => (
-              <div key={label}>
-                <p className="font-display font-bold text-4xl text-accent-500 mb-1">{value}</p>
-                <p className="text-warm-500 text-sm">{label}</p>
-              </div>
-            ))}
+        {/* Exercises */}
+        <section id="exercises" className="px-5 sm:px-8 py-20 sm:py-28 bg-white scroll-mt-4">
+          <div className="max-w-6xl mx-auto grid lg:grid-cols-[1fr_2fr] gap-12 lg:gap-16">
+            <div className="lg:sticky lg:top-10 self-start">
+              <h2 className="font-display font-bold text-4xl sm:text-5xl text-primary-900 tracking-[-0.03em] leading-[1.02] mb-5">
+                Five games. Each one trains a movement you use every day.
+              </h2>
+              <p className="text-lg text-warm-600 max-w-md">
+                Pick any game from your dashboard. Each is colour-coded, so you can find your
+                favourite at a glance.
+              </p>
+            </div>
+
+            <ul className="divide-y divide-warm-200 border-y border-warm-200">
+              {EXERCISES.map((ex) => {
+                const theme = EXERCISE_THEME[ex.game];
+                return (
+                  <li key={ex.game}>
+                    <Link
+                      to={ex.path}
+                      className="group grid grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_auto] gap-x-5 gap-y-1 items-start py-7 focus-visible:outline-offset-4"
+                    >
+                      <span className={`row-span-2 w-16 h-16 rounded-[20px] flex items-center justify-center ${theme.chip} ${theme.ink} transition-transform duration-200 group-hover:-rotate-6`}>
+                        <GameIcon game={ex.game} className="w-8 h-8" strokeWidth={2} />
+                      </span>
+                      <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <span className="font-display font-bold text-2xl text-primary-900 tracking-tight">{ex.title}</span>
+                        <span className={`text-sm font-semibold text-primary-800 rounded-full px-2.5 py-0.5 ${theme.tile}`}>{theme.trains}</span>
+                      </span>
+                      <span className="hidden sm:flex row-span-2 self-center items-center gap-1.5 font-bold text-primary-700 group-hover:text-primary-900">
+                        Play
+                        <svg viewBox="0 0 20 20" className="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                          <path d="M4 10h11M11 5l5 5-5 5" />
+                        </svg>
+                      </span>
+                      <span className="text-warm-600 leading-relaxed max-w-xl">{ex.desc}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Exercises */}
-      <section id="exercises" className="px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-        <div className="max-w-6xl mx-auto">
-          <div className="max-w-2xl mb-12 reveal">
-            <h2 className="font-display font-semibold text-3xl sm:text-4xl text-primary-800 tracking-tight mb-4">
-              Five exercises, <span className="underline-wavy-teal">real results</span>
+        {/* How a session works */}
+        <section id="how-it-works" className="px-5 sm:px-8 py-20 sm:py-28 scroll-mt-4">
+          <div className="max-w-6xl mx-auto">
+            <h2 className="font-display font-bold text-4xl sm:text-5xl text-primary-900 tracking-[-0.03em] leading-[1.02] mb-14 max-w-2xl">
+              A session takes less time than making a cup of tea.
             </h2>
-            <p className="text-warm-500 text-lg">
-              Each exercise trains a specific movement your therapist cares about. Complete sessions
-              to build a picture of your recovery.
-            </p>
+            <ol className="grid md:grid-cols-3 gap-10 md:gap-8">
+              {STEPS.map(([title, desc], i) => (
+                <li key={title} className="relative">
+                  <span className="font-display font-extrabold text-[5.5rem] leading-none text-primary-900/10 block mb-2 tabular-nums" aria-hidden>
+                    {i + 1}
+                  </span>
+                  <h3 className="font-display font-bold text-2xl text-primary-900 mb-2">
+                    <span className="sr-only">Step {i + 1}: </span>{title}
+                  </h3>
+                  <p className="text-warm-600 leading-relaxed max-w-sm">{desc}</p>
+                </li>
+              ))}
+            </ol>
           </div>
+        </section>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {EXERCISES.map((item, i) => (
-              <div
-                key={item.game}
-                className={`reveal rounded-2xl p-7 shadow-soft transition-all duration-300 hover:-translate-y-1.5 hover:shadow-elevated ${item.cardClass} ${i === 4 ? 'sm:col-span-2 lg:col-span-1' : ''}`}
-                style={{ transitionDelay: `${i * 0.07}s` }}
-              >
-                <span className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-5 ${item.iconClass}`}>
-                  <GameIcon game={item.game} className="w-6 h-6" />
-                </span>
-                <h3 className="font-display font-semibold text-xl mb-2">{item.title}</h3>
-                <p className="text-sm leading-relaxed opacity-80">{item.desc}</p>
-              </div>
-            ))}
+        {/* What the camera measures */}
+        <section className="px-5 sm:px-8 py-20 sm:py-28 bg-primary-900 text-white">
+          <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-14 lg:gap-20 items-center">
+            <div>
+              <h2 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.02] mb-5">
+                Progress you can see, in numbers your therapist can use.
+              </h2>
+              <p className="text-lg text-primary-200 mb-10 max-w-lg">
+                From the 21 points on your hand, NeuroRecover works out five measures of movement
+                quality during every session.
+              </p>
+              <dl className="grid sm:grid-cols-2 gap-x-8 gap-y-6">
+                {METRICS.map(([title, desc]) => (
+                  <div key={title} className="border-l-2 border-signal-400 pl-4">
+                    <dt className="font-bold text-white">{title}</dt>
+                    <dd className="text-primary-200 text-[0.95rem] leading-relaxed mt-0.5">{desc}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div className="rounded-[28px] bg-primary-950/60 border border-primary-800 p-6 sm:p-8">
+              <ExampleChart />
+            </div>
+          </div>
+        </section>
 
-            {/* Progress tile fills the grid */}
-            <div className="reveal rounded-2xl p-7 shadow-soft bg-white border-2 border-dashed border-primary-200 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-elevated" style={{ transitionDelay: '0.35s' }}>
-              <span className="w-12 h-12 rounded-2xl flex items-center justify-center mb-5 bg-accent-100 text-accent-600">
-                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M3 17l5-5 4 4 6-7 3 3" />
-                  <path d="M3 21h18" strokeWidth={1.2} opacity="0.5" />
-                </svg>
-              </span>
-              <h3 className="font-display font-semibold text-xl mb-2 text-warm-900">Progress Tracking</h3>
-              <p className="text-sm leading-relaxed text-warm-500">
-                ROM, smoothness, tremor, and scores tracked across sessions — with exportable PDF
-                reports your therapist can actually use.
+        {/* Therapists + privacy */}
+        <section id="therapists" className="px-5 sm:px-8 py-20 sm:py-28 scroll-mt-4">
+          <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.25fr_1fr] gap-6">
+            <div className="rounded-[28px] bg-white border border-warm-200 p-8 sm:p-12">
+              <h2 className="font-display font-bold text-3xl sm:text-4xl text-primary-900 tracking-[-0.025em] leading-tight mb-4">
+                Built to sit alongside your care team
+              </h2>
+              <p className="text-warm-600 text-lg mb-8 max-w-lg">
+                Switch on therapist mode to set up programmes and review progress between clinic visits.
+              </p>
+              <ul className="space-y-4">
+                {[
+                  'Protocol templates for setting exercise plans',
+                  'Standard clinical assessments recorded alongside game data',
+                  'PDF progress reports ready to share or file',
+                  'Separate profiles for each patient on a shared device',
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-3 text-warm-800">
+                    <Check />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-[28px] bg-putty-green/15 border border-putty-green/30 p-8 sm:p-12 flex flex-col">
+              <svg viewBox="0 0 48 48" className="w-12 h-12 mb-6 text-primary-900" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <rect x="10" y="21" width="28" height="20" rx="5" />
+                <path d="M16 21v-5a8 8 0 0 1 16 0v5" />
+                <circle cx="24" cy="31" r="2.5" fill="currentColor" />
+              </svg>
+              <h2 className="font-display font-bold text-3xl text-primary-900 tracking-[-0.025em] leading-tight mb-4">
+                Your hand never leaves your device
+              </h2>
+              <p className="text-warm-700 text-lg leading-relaxed">
+                Hand tracking runs inside your browser. No video is recorded, nothing is uploaded,
+                and your session history is stored only on this device. There is no account to create.
               </p>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* How it works */}
-      <section id="how-it-works" className="px-4 sm:px-6 lg:px-8 py-16 sm:py-24 bg-white border-y border-accent-100">
-        <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-14 items-center">
-          <div className="reveal">
-            <h2 className="font-display font-semibold text-3xl sm:text-4xl text-primary-800 tracking-tight mb-5">
-              Precise hand tracking,
-              <br />
-              no extra hardware
-            </h2>
-            <p className="text-warm-500 leading-relaxed mb-8">
-              NeuroRecover detects 21 landmarks on each hand straight from your camera feed.
-              From these landmarks, we compute clinical metrics in real time:
-            </p>
-            <div className="space-y-4">
-              {METRICS.map(([title, desc]) => (
-                <div key={title} className="flex items-start gap-3.5">
-                  <div className="w-6 h-6 mt-0.5 rounded-full bg-accent-100 flex items-center justify-center flex-shrink-0">
-                    <div className="w-2 h-2 rounded-full bg-accent-500" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-warm-800 text-sm">{title}</p>
-                    <p className="text-warm-400 text-sm">{desc}</p>
-                  </div>
-                </div>
-              ))}
+        {/* Closing CTA */}
+        <section className="px-5 sm:px-8 pb-20 sm:pb-28">
+          <div className="max-w-6xl mx-auto rounded-[32px] bg-signal-400 px-8 py-14 sm:px-14 sm:py-20 grid md:grid-cols-[1fr_auto] gap-8 items-center">
+            <div>
+              <h2 className="font-display font-extrabold text-4xl sm:text-6xl text-primary-900 tracking-[-0.035em] leading-[0.98] mb-4">
+                Two minutes is enough to start.
+              </h2>
+              <p className="text-primary-900/80 text-lg max-w-lg">
+                Free to use on a phone, tablet or computer with a camera.
+              </p>
             </div>
+            <Link
+              to="/app"
+              className="tap-target inline-flex items-center justify-center rounded-full bg-primary-900 text-white font-bold text-lg px-9 py-4 hover:bg-primary-800 focus-visible:ring-4 focus-visible:ring-primary-900/30 transition-colors"
+            >
+              {t(lang, 'landing.cta1')}
+            </Link>
           </div>
-          <div className="reveal" style={{ transitionDelay: '0.15s' }}>
-            <div className="bg-accent-50 rounded-[2rem] p-8 sm:p-10 border border-accent-100">
-              <div className="space-y-5">
-                {[
-                  ['🎯', 'Adaptive difficulty', 'Exercises ease off when you struggle and level up as you improve — always the right challenge.'],
-                  ['🔒', 'Private & offline', 'All data stays on your device. No account required. Works without internet after first load.'],
-                  ['🤝', 'Therapist-ready', 'Protocol templates, clinical assessments, and reports designed to be shared with your care team.'],
-                ].map(([icon, title, desc]) => (
-                  <div key={title} className="bg-white rounded-2xl p-5 shadow-soft flex gap-4">
-                    <span className="text-2xl flex-shrink-0">{icon}</span>
-                    <div>
-                      <p className="font-semibold text-warm-900 text-sm mb-1">{title}</p>
-                      <p className="text-warm-500 text-sm leading-relaxed">{desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      {/* CTA band */}
-      <section className="relative bg-primary-800 text-white overflow-hidden">
-        <svg className="absolute top-0 left-0 w-full text-white" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden>
-          <path d="M0 0h1440v12c-240 24-480 30-720 18S240 8 0 24V0Z" fill="currentColor" />
-        </svg>
-        <div className="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8 pt-28 pb-20 sm:pt-32 sm:pb-24 reveal">
-          <h2 className="font-display font-semibold text-3xl sm:text-5xl tracking-tight mb-5">
-            Start your <span className="text-accent-300 italic">recovery journey</span> today
-          </h2>
-          <p className="text-primary-100 text-lg max-w-xl mx-auto mb-9">
-            Allow camera access and begin your first session in under a minute. Progress is saved
-            locally on your device.
-          </p>
-          <Link to="/app" className="btn-primary text-base !px-9 !py-3.5">
-            Open NeuroRecover
-          </Link>
-          <p className="text-primary-200 text-sm mt-6">
-            Free · No sign-up · Works on phone, tablet, and desktop
-          </p>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="bg-primary-950 text-primary-200 py-8 px-4">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-primary-700 flex items-center justify-center">
-              <span className="text-white text-xs font-bold font-display">N</span>
-            </div>
-            <span className="font-display font-semibold text-white">NeuroRecover</span>
-          </div>
-          <p className="text-xs">
-            Camera-based hand rehabilitation for stroke recovery · A rehabilitation support tool, not a diagnostic device
+      <footer className="border-t border-warm-200 px-5 sm:px-8 py-10">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <BrandMark />
+          <p className="text-sm text-warm-600 max-w-md md:text-right">
+            NeuroRecover supports rehabilitation and is not a medical device. Follow the advice of
+            your therapist or doctor.
           </p>
         </div>
       </footer>
