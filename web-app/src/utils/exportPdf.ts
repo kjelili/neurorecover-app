@@ -1,4 +1,5 @@
 import type { SessionSummary, StoredSession } from '../types/session';
+import { handLabel } from './affectedHand';
 import type { ClinicalAssessment } from './clinicalTools';
 
 export async function exportSessionPdf(session: SessionSummary | StoredSession): Promise<void> {
@@ -10,7 +11,7 @@ export async function exportSessionPdf(session: SessionSummary | StoredSession):
   const gameLabel = session.game.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
   doc.setFontSize(24);
-  doc.setTextColor(7, 196, 175);
+  doc.setTextColor(14, 36, 51);
   doc.text('NeuroRecover', CX, 22, { align: 'center' });
   doc.setFontSize(12);
   doc.setTextColor(100);
@@ -21,6 +22,7 @@ export async function exportSessionPdf(session: SessionSummary | StoredSession):
   doc.setTextColor(50);
   doc.text(`Date: ${dateStr}`, CX, y, { align: 'center' }); y += 8;
   doc.text(`Exercise: ${gameLabel}`, CX, y, { align: 'center' }); y += 8;
+  doc.text(`Affected hand: ${handLabel(session.annotations?.affectedHand)}`, CX, y, { align: 'center' }); y += 8;
   doc.text(`Duration: ${Math.floor(session.durationSeconds / 60)}m ${session.durationSeconds % 60}s`, CX, y, { align: 'center' }); y += 8;
   if (session.metrics.score != null) {
     doc.text(`Score: ${session.metrics.score}`, CX, y, { align: 'center' }); y += 8;
@@ -31,7 +33,7 @@ export async function exportSessionPdf(session: SessionSummary | StoredSession):
 
   doc.setFontSize(9);
   doc.setTextColor(120);
-  doc.text('NeuroRecover — AI Hand Rehabilitation', CX, 285, { align: 'center' });
+  doc.text('NeuroRecover: camera-based hand rehabilitation', CX, 285, { align: 'center' });
   doc.save(`neurorecover-session-${session.game}-${session.endedAt}.pdf`);
 }
 
@@ -42,7 +44,7 @@ export async function exportProgressPdf(sessions: StoredSession[]): Promise<void
   const valid = sessions.filter((s) => s != null && typeof s.endedAt === 'number');
 
   doc.setFontSize(24);
-  doc.setTextColor(7, 196, 175);
+  doc.setTextColor(14, 36, 51);
   doc.text('NeuroRecover', CX, 22, { align: 'center' });
   doc.setFontSize(12);
   doc.setTextColor(100);
@@ -73,7 +75,7 @@ export async function exportProgressPdf(sessions: StoredSession[]): Promise<void
 
   doc.setFontSize(9);
   doc.setTextColor(120);
-  doc.text('NeuroRecover — AI Hand Rehabilitation', CX, 285, { align: 'center' });
+  doc.text('NeuroRecover: camera-based hand rehabilitation', CX, 285, { align: 'center' });
   doc.save('neurorecover-progress-report.pdf');
 }
 
@@ -96,7 +98,7 @@ export async function exportClinicianReportPdf(
     : qualityAvg;
 
   doc.setFontSize(22);
-  doc.setTextColor(7, 196, 175);
+  doc.setTextColor(14, 36, 51);
   doc.text('NeuroRecover Clinician Report', CX, 18, { align: 'center' });
   doc.setFontSize(11);
   doc.setTextColor(80);

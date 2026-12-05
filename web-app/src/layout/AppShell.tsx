@@ -17,6 +17,7 @@ const BASE_NAV_ITEMS = [
   { to: '/app/progress', labelKey: 'nav.progress', end: false },
   { to: '/app/settings', labelKey: 'nav.settings', end: false },
   { to: '/app/evidence', labelKey: 'nav.evidence', end: false },
+  { to: '/help', labelKey: 'nav.help', end: false },
 ];
 
 export function AppShell() {
@@ -252,7 +253,10 @@ export function AppShell() {
       <footer className="border-t border-warm-200 py-6">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <p className="text-center text-sm text-warm-500">
-            NeuroRecover supports rehabilitation and is not a medical device.
+            NeuroRecover supports rehabilitation and is not a medical device.{' '}
+            <Link to="/help" className="font-semibold text-primary-700 underline underline-offset-2">Help and safety</Link>
+            {' '}or call the Stroke Association Helpline on{' '}
+            <a href="tel:03033033100" className="font-semibold text-primary-700 whitespace-nowrap">0303 3033 100</a>.
           </p>
         </div>
       </footer>

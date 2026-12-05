@@ -299,7 +299,8 @@ export function LandingPage() {
           <div className="flex items-center gap-1 sm:gap-6">
             <a href="#exercises" className="hidden sm:inline font-semibold text-primary-800 hover:text-primary-600">Exercises</a>
             <a href="#how-it-works" className="hidden sm:inline font-semibold text-primary-800 hover:text-primary-600">How it works</a>
-            <a href="#therapists" className="hidden md:inline font-semibold text-primary-800 hover:text-primary-600">For therapists</a>
+            <a href="#therapists" className="hidden lg:inline font-semibold text-primary-800 hover:text-primary-600">For therapists</a>
+            <Link to="/help" className="hidden md:inline font-semibold text-primary-800 hover:text-primary-600">Help</Link>
             <Link to="/app" className="btn-primary !px-5 !py-2.5 text-[0.95rem]">
               {t(lang, 'landing.open')}
             </Link>
@@ -309,7 +310,7 @@ export function LandingPage() {
 
       <main id="main">
         {/* Hero */}
-        <section className="px-5 sm:px-8 pt-4 pb-14 sm:pt-8 lg:pb-16">
+        <section className="px-5 sm:px-8 pt-4 pb-12 sm:pt-8 lg:pb-14">
           <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.1fr_1fr] gap-12 lg:gap-20 items-center">
             <div>
               <h1 className="font-display font-medium text-primary-900 tracking-[-0.02em] leading-[1.04] text-[2.9rem] sm:text-6xl lg:text-[4.4rem] mb-6">
@@ -350,6 +351,54 @@ export function LandingPage() {
 
             <div className="w-full max-w-[26rem] mx-auto lg:max-w-none">
               <TrackingViewport />
+            </div>
+          </div>
+        </section>
+
+        {/* Who it's for */}
+        <section aria-labelledby="who" className="px-5 sm:px-8 pb-16 sm:pb-20">
+          <div className="max-w-6xl mx-auto border-t border-warm-200 pt-12 sm:pt-14 grid lg:grid-cols-[1fr_1.5fr] gap-10 lg:gap-16">
+            <div>
+              <h2 id="who" className="font-display font-medium text-[2.1rem] sm:text-[2.6rem] text-primary-900 tracking-[-0.015em] leading-[1.1] mb-4">
+                Made for hands that are still recovering
+              </h2>
+              <p className="text-lg text-warm-700 leading-relaxed">
+                Recovery is usually fastest in the first few months after a stroke, but many people
+                keep improving for months or years. Practising between therapy sessions helps.
+              </p>
+              <p className="text-sm text-warm-500 mt-3">
+                Source:{' '}
+                <a href="https://www.stroke.org.uk/stroke/effects/physical" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-primary-800">
+                  Stroke Association
+                </a>
+              </p>
+            </div>
+            <div>
+              <ul className="grid sm:grid-cols-3 gap-6 mb-8">
+                {[
+                  ['Weak hand or arm', "Fingers or wrist don't move as far, or as strongly, as before."],
+                  ['Stiff or tight fingers', 'Muscles that pull the hand closed and make it hard to open.'],
+                  ['Clumsy or shaky movement', 'Trouble with fine control, coordination or a tremor.'],
+                ].map(([title, desc]) => (
+                  <li key={title} className="border-t-2 border-primary-900 pt-4">
+                    <p className="font-bold text-primary-900 text-lg mb-1">{title}</p>
+                    <p className="text-warm-600 leading-relaxed">{desc}</p>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl bg-signal-100 border border-signal-300 px-5 py-4">
+                <svg viewBox="0 0 24 24" className="w-7 h-7 flex-shrink-0 text-signal-600" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M12 3 2.5 19.5h19L12 3Z" />
+                  <path d="M12 10v4.5M12 17.2v.1" />
+                </svg>
+                <p className="text-primary-900 flex-1">
+                  <strong>Before you start,</strong> check with your therapist that these exercises suit
+                  you. Stop if it hurts, and never pull your affected arm.
+                </p>
+                <Link to="/help" className="font-bold text-primary-900 underline underline-offset-4 whitespace-nowrap">
+                  Help and safety
+                </Link>
+              </div>
             </div>
           </div>
         </section>
@@ -535,10 +584,17 @@ export function LandingPage() {
       <footer className="border-t border-warm-200 px-5 sm:px-8 py-7">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
           <BrandMark />
-          <p className="text-sm text-warm-600 max-w-md md:text-right">
-            NeuroRecover supports rehabilitation and is not a medical device. Follow the advice of
-            your therapist or doctor.
-          </p>
+          <div className="text-sm text-warm-600 max-w-md md:text-right space-y-1">
+            <p>
+              NeuroRecover supports rehabilitation and is not a medical device. Follow the advice of
+              your therapist or doctor.
+            </p>
+            <p>
+              <Link to="/help" className="font-semibold text-primary-800 underline underline-offset-2">Help and safety</Link>
+              {' '}or call the Stroke Association Helpline on{' '}
+              <a href="tel:03033033100" className="font-semibold text-primary-800 whitespace-nowrap">0303 3033 100</a>
+            </p>
+          </div>
         </div>
       </footer>
     </div>

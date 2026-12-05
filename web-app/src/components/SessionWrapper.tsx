@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import React, { useCallback, useEffect, useState } from 'react';
 import type { GameType, SessionMetrics, SessionSummary } from '../types/session';
 import { saveSession } from '../utils/sessionStorage';
@@ -50,10 +51,11 @@ export function SessionWrapper({ game, children, getCurrentMetrics }: SessionWra
         painLevel,
         fatigueLevel,
         notes: notes.trim() || undefined,
+        affectedHand: settings.affectedHand,
       }));
     }
     return () => setGetCurrentAnnotations(null);
-  }, [sessionActive, ctxGame, game, setGetCurrentAnnotations, painLevel, fatigueLevel, notes]);
+  }, [sessionActive, ctxGame, game, setGetCurrentAnnotations, painLevel, fatigueLevel, notes, settings.affectedHand]);
 
   const handleStart = useCallback(() => {
     setPainLevel(0);
@@ -69,9 +71,10 @@ export function SessionWrapper({ game, children, getCurrentMetrics }: SessionWra
         painLevel,
         fatigueLevel,
         notes: notes.trim() || undefined,
+        affectedHand: settings.affectedHand,
       },
     });
-  }, [endSession, getCurrentMetrics, painLevel, fatigueLevel, notes]);
+  }, [endSession, getCurrentMetrics, painLevel, fatigueLevel, notes, settings.affectedHand]);
 
   useEffect(() => {
     const onStart = () => {
@@ -197,8 +200,9 @@ export function SessionWrapper({ game, children, getCurrentMetrics }: SessionWra
         </label>
         {(painLevel >= 7 || fatigueLevel >= 8) && (
           <div className="mt-3 border border-red-200 bg-red-50 rounded-xl px-3 py-2">
-            <p className="text-xs text-red-700">
-              {t(settings.language, 'session.safetyHigh')}
+            <p className="text-sm text-red-700">
+              {t(settings.language, 'session.safetyHigh')}{' '}
+              <Link to="/help" className="font-semibold underline">Where to get help</Link>
             </p>
           </div>
         )}

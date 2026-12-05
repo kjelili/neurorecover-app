@@ -10,6 +10,7 @@ import { getActiveProfile } from '../utils/patientProfiles';
 import { t } from '../utils/i18n';
 import { GameIcon } from '../components/GameIcon';
 import { EXERCISE_THEME } from '../config/exerciseTheme';
+import { handLabel } from '../utils/affectedHand';
 
 function formatDate(ts: number) {
   return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -62,6 +63,11 @@ export function Dashboard() {
           </p>
           <p className="text-sm text-warm-500 mt-1">
             {t(settings.language, 'common.activeProfile')}: <span className="font-semibold text-primary-700">{activeProfile.name}</span>
+            <span className="mx-2 text-warm-300" aria-hidden>|</span>
+            Affected hand:{' '}
+            <Link to="/app/settings" className="font-semibold text-primary-700 underline decoration-primary-200 underline-offset-2 hover:decoration-primary-700">
+              {settings.affectedHand === 'unsure' ? 'Set it in Settings' : handLabel(settings.affectedHand)}
+            </Link>
           </p>
         </div>
 

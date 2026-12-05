@@ -47,6 +47,8 @@ export interface SessionAnnotations {
   painLevel?: number;
   fatigueLevel?: number;
   therapistReviewed?: boolean;
+  /** Hand affected by the stroke, as set when the session was played */
+  affectedHand?: 'left' | 'right' | 'both' | 'unsure';
 }
 
 export interface SessionSummary {

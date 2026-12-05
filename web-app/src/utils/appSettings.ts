@@ -1,9 +1,20 @@
+export type AffectedHand = 'left' | 'right' | 'both' | 'unsure';
+
+export const AFFECTED_HAND_OPTIONS: Array<{ value: AffectedHand; label: string }> = [
+  { value: 'left', label: 'Left hand' },
+  { value: 'right', label: 'Right hand' },
+  { value: 'both', label: 'Both hands' },
+  { value: 'unsure', label: 'Not sure' },
+];
+
 export interface AppSettings {
   displayName: string;
   activeProfileId: string;
   language: string;
   voiceActionsEnabled: boolean;
   userRole: 'patient' | 'therapist' | 'admin';
+  /** Hand affected by the stroke, used in instructions and reports */
+  affectedHand: AffectedHand;
   onboardingCompleted: boolean;
   consentAccepted: boolean;
   retentionDays: number;
@@ -25,6 +36,7 @@ export const defaultSettings: AppSettings = {
   language: 'en',
   voiceActionsEnabled: true,
   userRole: 'patient',
+  affectedHand: 'unsure',
   onboardingCompleted: false,
   consentAccepted: false,
   retentionDays: 365,
@@ -47,6 +59,9 @@ export function loadAppSettings(): AppSettings {
       ...defaultSettings,
       ...parsed,
       weeklyGoalSessions: clamp(parsed.weeklyGoalSessions, 1, 14, defaultSettings.weeklyGoalSessions),
+      affectedHand: AFFECTED_HAND_OPTIONS.some((o) => o.value === parsed.affectedHand)
+        ? (parsed.affectedHand as AffectedHand)
+        : defaultSettings.affectedHand,
       reminderHour: clamp(parsed.reminderHour, 0, 23, defaultSettings.reminderHour),
       retentionDays: clamp(parsed.retentionDays, 7, 3650, defaultSettings.retentionDays),
     };

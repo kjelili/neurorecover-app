@@ -4,6 +4,7 @@ import { useAppSettings } from '../context/AppSettingsContext';
 import { logAuditEvent } from '../utils/governance';
 import { t } from '../utils/i18n';
 import { BrandMark } from '../components/BrandMark';
+import { AFFECTED_HAND_OPTIONS } from '../utils/appSettings';
 
 export function Onboarding() {
   const navigate = useNavigate();
@@ -11,6 +12,7 @@ export function Onboarding() {
   const [name, setName] = useState(settings.displayName);
   const [role, setRole] = useState(settings.userRole);
   const [consent, setConsent] = useState(settings.consentAccepted);
+  const [hand, setHand] = useState(settings.affectedHand);
 
   const roles: Array<{ value: typeof role; label: string }> = [
     { value: 'patient', label: t(settings.language, 'onboarding.rolePatient') },
@@ -22,6 +24,7 @@ export function Onboarding() {
     updateSettings({
       displayName: name.trim(),
       userRole: role,
+      affectedHand: hand,
       consentAccepted: consent,
       onboardingCompleted: true,
       therapistMode: role !== 'patient',
@@ -90,6 +93,35 @@ export function Onboarding() {
                 ))}
               </div>
             </fieldset>
+
+            {role === 'patient' && (
+              <fieldset>
+                <legend className="font-semibold text-primary-900 mb-1">Which hand did the stroke affect?</legend>
+                <p className="text-warm-600 mb-3">Each exercise will remind you which hand to use. You can change this in Settings.</p>
+                <div className="grid grid-cols-2 gap-3">
+                  {AFFECTED_HAND_OPTIONS.map((o) => (
+                    <label
+                      key={o.value}
+                      className={`tap-target cursor-pointer rounded-2xl border-2 px-4 py-3.5 font-semibold transition-colors flex items-center gap-3 ${
+                        hand === o.value
+                          ? 'border-primary-900 bg-white text-primary-900'
+                          : 'border-warm-200 bg-white/60 text-warm-700 hover:border-warm-300'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="affectedHand"
+                        value={o.value}
+                        checked={hand === o.value}
+                        onChange={() => setHand(o.value)}
+                        className="w-4 h-4 accent-primary-900"
+                      />
+                      {o.label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
 
             <label className="flex items-start gap-3 rounded-2xl bg-white border border-warm-200 p-4 cursor-pointer">
               <input

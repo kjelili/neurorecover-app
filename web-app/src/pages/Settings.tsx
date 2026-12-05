@@ -1,3 +1,4 @@
+import { AFFECTED_HAND_OPTIONS } from '../utils/appSettings';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAppSettings } from '../context/AppSettingsContext';
@@ -200,6 +201,18 @@ export function Settings() {
                 <option value="patient">Patient</option>
                 <option value="therapist">Therapist</option>
                 <option value="admin">Clinic Admin</option>
+              </select>
+            </label>
+            <label className="text-sm text-warm-500">
+              Hand affected by the stroke
+              <select
+                value={settings.affectedHand}
+                onChange={(e) => updateSettings({ affectedHand: e.target.value as typeof settings.affectedHand })}
+                className="input-field mt-1"
+              >
+                {AFFECTED_HAND_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
               </select>
             </label>
             <label className="text-sm text-warm-500">
