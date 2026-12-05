@@ -1,3 +1,4 @@
+import { BackLink } from '../components/BackLink';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
@@ -127,20 +128,18 @@ export function Progress() {
   return (
     <div className="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
       <div className="max-w-5xl mx-auto">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
           <div>
-            <Link to="/app" className="text-sm text-warm-400 hover:text-primary-600 transition-colors mb-1 inline-block">
-              ← {t(settings.language, 'common.backDashboard')}
-            </Link>
-            <h1 className="section-title">{t(settings.language, 'progress.title')}</h1>
-            <p className="text-xs text-warm-400 mt-1">{t(settings.language, 'common.activeProfile')}: {profile.name}</p>
+            <BackLink label={t(settings.language, 'common.backDashboard')} />
+            <h1 className="font-display font-medium text-4xl sm:text-[2.75rem] text-primary-900 tracking-[-0.015em] leading-tight">{t(settings.language, 'progress.title')}</h1>
+            <p className="text-warm-600 mt-1">{t(settings.language, 'common.activeProfile')}: {profile.name}</p>
           </div>
           <div className="flex flex-wrap justify-end gap-2">
             <button
               type="button"
               onClick={() => exportProgressPdf(valid)}
               disabled={valid.length === 0}
-              className="btn-secondary text-sm disabled:opacity-50"
+              className="btn-secondary !px-4 !py-2 text-sm disabled:opacity-50"
             >
               {t(settings.language, 'common.exportPdf')}
             </button>
@@ -148,7 +147,7 @@ export function Progress() {
               type="button"
               onClick={() => downloadTextFile('neurorecover-sessions.csv', exportSessionsCsv(), 'text/csv')}
               disabled={valid.length === 0}
-              className="btn-secondary text-sm disabled:opacity-50"
+              className="btn-secondary !px-4 !py-2 text-sm disabled:opacity-50"
             >
               {t(settings.language, 'common.exportCsv')}
             </button>
@@ -156,44 +155,10 @@ export function Progress() {
               type="button"
               onClick={() => downloadTextFile('neurorecover-backup.json', exportSessionsJson(), 'application/json')}
               disabled={valid.length === 0}
-              className="btn-secondary text-sm disabled:opacity-50"
+              className="btn-secondary !px-4 !py-2 text-sm disabled:opacity-50"
             >
               {t(settings.language, 'common.backupJson')}
             </button>
-          </div>
-        </div>
-
-        {/* Overview cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <div className="card p-4">
-            <p className="text-warm-400 text-xs font-medium uppercase tracking-wider mb-1">{t(settings.language, 'dash.totalTime')}</p>
-            <span className="font-display font-semibold text-2xl text-warm-800">{Math.round(totalMinutes)} min</span>
-          </div>
-          <div className="card p-4">
-            <p className="text-warm-400 text-xs font-medium uppercase tracking-wider mb-1">{t(settings.language, 'dash.sessions')}</p>
-            <span className="font-display font-semibold text-2xl text-warm-800">{valid.length}</span>
-          </div>
-          <div className="card p-4">
-            <p className="text-warm-400 text-xs font-medium uppercase tracking-wider mb-1">{t(settings.language, 'dash.thisWeek')}</p>
-            <span className={`font-display font-semibold text-2xl ${sessionsThisWeek.length >= settings.weeklyGoalSessions ? 'text-green-600' : 'text-warm-800'}`}>
-              {sessionsThisWeek.length}/{settings.weeklyGoalSessions}
-            </span>
-          </div>
-          <div className="card p-4">
-            <p className="text-warm-400 text-xs font-medium uppercase tracking-wider mb-1">{t(settings.language, 'dash.streak')}</p>
-            <span className="font-display font-semibold text-2xl text-warm-800">{streak} day{streak !== 1 ? 's' : ''}</span>
-          </div>
-        </div>
-
-        <div className="card p-4 mb-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-warm-400 text-xs font-medium uppercase tracking-wider mb-1">{t(settings.language, 'progress.qualityTrend')}</p>
-              <p className="font-display font-semibold text-2xl text-primary-700">{qualityTrend}/100</p>
-              <p className="text-xs text-warm-500 mt-1">
-                Baseline: {baselineQuality}/100 ({qualityDelta >= 0 ? '+' : ''}{qualityDelta})
-              </p>
-            </div>
             <label className="btn-ghost cursor-pointer text-sm">
               {t(settings.language, 'common.importBackup')}
               <input
@@ -210,11 +175,41 @@ export function Progress() {
               />
             </label>
           </div>
-          {importStatus && <p className="text-sm text-warm-500 mt-2">{importStatus}</p>}
         </div>
 
+        {/* Overview cards */}
+        <section aria-label="Summary" className="rounded-[24px] bg-primary-900 text-white mb-8 overflow-hidden">
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-px bg-primary-800">
+            {[
+              [t(settings.language, 'dash.totalTime'), `${Math.round(totalMinutes)}`, 'min'],
+              [t(settings.language, 'dash.sessions'), `${valid.length}`, ''],
+              [t(settings.language, 'dash.thisWeek'), `${sessionsThisWeek.length}`, `of ${settings.weeklyGoalSessions}`],
+              [t(settings.language, 'dash.streak'), `${streak}`, `day${streak !== 1 ? 's' : ''}`],
+            ].map(([label, value, unit]) => (
+              <div key={label} className="bg-primary-900 p-5">
+                <p className="text-primary-300 text-sm mb-1">{label}</p>
+                <p className="flex items-baseline gap-1.5">
+                  <span className="font-bold text-3xl tabular-nums">{value}</span>
+                  {unit && <span className="text-primary-300">{unit}</span>}
+                </p>
+              </div>
+            ))}
+            <div className="bg-primary-900 p-5 col-span-2 lg:col-span-1">
+              <p className="text-primary-300 text-sm mb-1">{t(settings.language, 'progress.qualityTrend')}</p>
+              <p className="flex items-baseline gap-1.5">
+                <span className="font-bold text-3xl tabular-nums text-signal-400">{qualityTrend}</span>
+                <span className="text-primary-300">/ 100</span>
+              </p>
+              <p className="text-sm text-primary-200 mt-1">
+                Baseline {baselineQuality} ({qualityDelta >= 0 ? '+' : ''}{qualityDelta})
+              </p>
+            </div>
+          </div>
+        </section>
+        {importStatus && <p className="text-warm-700 -mt-4 mb-6" role="status">{importStatus}</p>}
+
         <div className="card p-4 mb-8">
-          <h2 className="font-display font-semibold text-warm-800 mb-3">{t(settings.language, 'progress.riskMonitor')}</h2>
+          <h2 className="font-display font-medium text-xl text-primary-900 mb-3">{t(settings.language, 'progress.riskMonitor')}</h2>
           <div className="space-y-2">
             {riskAlerts.map((r) => (
               <p key={r.id} className="text-sm text-warm-600">
@@ -227,7 +222,7 @@ export function Progress() {
         {/* Score chart */}
         {chartData.length >= 2 && (
           <div className="card p-5 sm:p-6 mb-8">
-            <h2 className="font-display font-semibold text-warm-800 mb-4">{t(settings.language, 'progress.scoreOverTime')}</h2>
+            <h2 className="font-display font-medium text-xl text-primary-900 mb-4">{t(settings.language, 'progress.scoreOverTime')}</h2>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
@@ -260,7 +255,7 @@ export function Progress() {
         {/* Fatigue trend */}
         {fatigueData.length >= 2 && (
           <div className="card p-5 sm:p-6 mb-8">
-            <h2 className="font-display font-semibold text-warm-800 mb-1">Tiredness after sessions</h2>
+            <h2 className="font-display font-medium text-xl text-primary-900 mb-1">Tiredness after sessions</h2>
             <p className="text-sm text-warm-500 mb-4">
               From the fatigue rating you give during each session (0 is none, 10 is exhausted).
               {lowEnergyDays > 0 && ` You started ${lowEnergyDays} session${lowEnergyDays === 1 ? '' : 's'} on a low-energy day.`}
@@ -298,7 +293,7 @@ export function Progress() {
         {/* Per-game breakdown */}
         {gameStats.length > 0 && (
           <div className="mb-8">
-            <h2 className="font-display font-semibold text-warm-800 mb-4">{t(settings.language, 'progress.exerciseBreakdown')}</h2>
+            <h2 className="font-display font-medium text-xl text-primary-900 mb-4">{t(settings.language, 'progress.exerciseBreakdown')}</h2>
             <div className="grid sm:grid-cols-3 gap-4">
               {gameStats.map(g => (
                 <div key={g.game} className="card p-5">
@@ -326,19 +321,19 @@ export function Progress() {
         {/* Session history table */}
         {valid.length > 0 && (
           <div className="mb-8">
-            <h2 className="font-display font-semibold text-warm-800 mb-4">{t(settings.language, 'progress.history')}</h2>
+            <h2 className="font-display font-medium text-xl text-primary-900 mb-4">{t(settings.language, 'progress.history')}</h2>
             <div className="card overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left">
                   <thead>
                     <tr className="border-b border-warm-200 bg-warm-50">
-                      <th className="p-3 font-semibold text-warm-500 text-xs uppercase tracking-wider">Date</th>
-                      <th className="p-3 font-semibold text-warm-500 text-xs uppercase tracking-wider">Exercise</th>
-                      <th className="p-3 font-semibold text-warm-500 text-xs uppercase tracking-wider">Score</th>
-                      <th className="p-3 font-semibold text-warm-500 text-xs uppercase tracking-wider">Duration</th>
-                      <th className="p-3 font-semibold text-warm-500 text-xs uppercase tracking-wider">Quality</th>
-                      <th className="p-3 font-semibold text-warm-500 text-xs uppercase tracking-wider">Tracking</th>
-                      <th className="p-3 font-semibold text-warm-500 text-xs uppercase tracking-wider">Notes</th>
+                      <th className="p-3 font-semibold text-warm-600 text-sm">Date</th>
+                      <th className="p-3 font-semibold text-warm-600 text-sm">Exercise</th>
+                      <th className="p-3 font-semibold text-warm-600 text-sm">Score</th>
+                      <th className="p-3 font-semibold text-warm-600 text-sm">Duration</th>
+                      <th className="p-3 font-semibold text-warm-600 text-sm">Quality</th>
+                      <th className="p-3 font-semibold text-warm-600 text-sm">Tracking</th>
+                      <th className="p-3 font-semibold text-warm-600 text-sm">Notes</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -371,7 +366,7 @@ export function Progress() {
 
         {selectedSessionId && (
           <div className="card p-5 mb-8">
-            <h3 className="font-display font-semibold text-warm-800 mb-3">Therapist annotation</h3>
+            <h3 className="font-display font-medium text-xl text-primary-900 mb-3">Therapist annotation</h3>
             <div className="grid sm:grid-cols-2 gap-4 mb-3">
               <label className="text-sm text-warm-500">
                 Pain level ({painDraft}/10)

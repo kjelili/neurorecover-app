@@ -14,6 +14,7 @@ export function Onboarding() {
   const [consent, setConsent] = useState(settings.consentAccepted);
   const [hand, setHand] = useState(settings.affectedHand);
   const [attention, setAttention] = useState(settings.attentionSide);
+  const [easyRead, setEasyRead] = useState(settings.easyRead);
 
   const roles: Array<{ value: typeof role; label: string }> = [
     { value: 'patient', label: t(settings.language, 'onboarding.rolePatient') },
@@ -27,6 +28,7 @@ export function Onboarding() {
       userRole: role,
       affectedHand: hand,
       attentionSide: attention,
+      easyRead,
       consentAccepted: consent,
       onboardingCompleted: true,
       therapistMode: role !== 'patient',
@@ -134,6 +136,21 @@ export function Onboarding() {
                     <option key={o.value} value={o.value}>{o.label}</option>
                   ))}
                 </select>
+              </label>
+            )}
+
+            {role === 'patient' && (
+              <label className="flex items-start gap-3 rounded-2xl bg-white border border-warm-200 p-4 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={easyRead}
+                  onChange={(e) => setEasyRead(e.target.checked)}
+                  className="mt-1 h-5 w-5 flex-shrink-0 accent-primary-900"
+                />
+                <span>
+                  <span className="block font-semibold text-primary-900">Use easy read</span>
+                  <span className="block text-warm-600">Simple words, pictures, bigger text, and instructions read aloud.</span>
+                </span>
               </label>
             )}
 

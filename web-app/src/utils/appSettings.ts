@@ -25,6 +25,8 @@ export interface AppSettings {
   affectedHand: AffectedHand;
   /** Side of the screen the person tends to miss (visual inattention or field loss) */
   attentionSide: AttentionSide;
+  /** Simple words, pictures, bigger text and spoken instructions */
+  easyRead: boolean;
   onboardingCompleted: boolean;
   consentAccepted: boolean;
   retentionDays: number;
@@ -48,6 +50,7 @@ export const defaultSettings: AppSettings = {
   userRole: 'patient',
   affectedHand: 'unsure',
   attentionSide: 'none',
+  easyRead: false,
   onboardingCompleted: false,
   consentAccepted: false,
   retentionDays: 365,
@@ -73,6 +76,7 @@ export function loadAppSettings(): AppSettings {
       affectedHand: AFFECTED_HAND_OPTIONS.some((o) => o.value === parsed.affectedHand)
         ? (parsed.affectedHand as AffectedHand)
         : defaultSettings.affectedHand,
+      easyRead: parsed.easyRead === true,
       attentionSide: ATTENTION_SIDE_OPTIONS.some((o) => o.value === parsed.attentionSide)
         ? (parsed.attentionSide as AttentionSide)
         : defaultSettings.attentionSide,

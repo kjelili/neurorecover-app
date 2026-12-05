@@ -1,3 +1,4 @@
+import { BackLink } from '../components/BackLink';
 import { AFFECTED_HAND_OPTIONS, ATTENTION_SIDE_OPTIONS } from '../utils/appSettings';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -23,7 +24,7 @@ function Toggle({
     <label className="flex items-start justify-between gap-3 border border-warm-200 rounded-xl p-3">
       <div>
         <p className="text-sm font-semibold text-warm-800">{label}</p>
-        <p className="text-xs text-warm-500 mt-0.5">{description}</p>
+        <p className="text-sm text-warm-500 mt-0.5">{description}</p>
       </div>
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1 h-4 w-4" />
     </label>
@@ -60,16 +61,14 @@ export function Settings() {
 
   return (
     <div className="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-      <div className="max-w-4xl mx-auto">
-        <div className="mb-6">
-          <Link to="/app" className="text-sm text-warm-400 hover:text-primary-600 transition-colors mb-1 inline-block">
-            ← Back to dashboard
-          </Link>
-          <h1 className="section-title">{t(settings.language, 'settings.title')}</h1>
+      <div className="max-w-5xl mx-auto">
+        <div className="mb-8">
+          <BackLink label={t(settings.language, 'common.backDashboard')} />
+          <h1 className="font-display font-medium text-4xl sm:text-[2.75rem] text-primary-900 tracking-[-0.015em] leading-tight">{t(settings.language, 'settings.title')}</h1>
         </div>
 
         <div className="card p-5 mb-6">
-          <h2 className="font-display font-semibold text-warm-800 mb-4">{t(settings.language, 'settings.language')}</h2>
+          <h2 className="font-display font-medium text-xl text-primary-900 mb-4">{t(settings.language, 'settings.language')}</h2>
           <div className="grid sm:grid-cols-2 gap-4">
             <label className="text-sm text-warm-500">
               {t(settings.language, 'settings.language')}
@@ -87,14 +86,14 @@ export function Settings() {
         </div>
 
         <div className="card p-5 mb-6">
-          <h2 className="font-display font-semibold text-warm-800 mb-4">Patient profiles (local)</h2>
+          <h2 className="font-display font-medium text-xl text-primary-900 mb-4">Patient profiles (local)</h2>
           <div className="space-y-3 mb-4">
             {profiles.map((p) => (
               <div key={p.id} className="border border-warm-200 rounded-xl p-3">
                 <div className="flex flex-wrap items-center gap-2 justify-between">
                   <div>
                     <p className="text-sm font-semibold text-warm-800">{p.name}</p>
-                    <p className="text-xs text-warm-400">{new Date(p.createdAt).toLocaleDateString()}</p>
+                    <p className="text-sm text-warm-500">{new Date(p.createdAt).toLocaleDateString()}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <button
@@ -180,7 +179,7 @@ export function Settings() {
         </div>
 
         <div className="card p-5 mb-6">
-          <h2 className="font-display font-semibold text-warm-800 mb-4">Profile and goals</h2>
+          <h2 className="font-display font-medium text-xl text-primary-900 mb-4">Profile and goals</h2>
           <div className="grid sm:grid-cols-2 gap-4">
             <label className="text-sm text-warm-500">
               Display name
@@ -230,7 +229,7 @@ export function Settings() {
         </div>
 
         <div className="card p-5 mb-6">
-          <h2 className="font-display font-semibold text-warm-800 mb-4">Accessibility</h2>
+          <h2 className="font-display font-medium text-xl text-primary-900 mb-4">Accessibility</h2>
           <div className="space-y-3">
             <Toggle
               label="High contrast mode"
@@ -249,6 +248,12 @@ export function Settings() {
               checked={settings.reducedMotion}
               onChange={(v) => updateSettings({ reducedMotion: v })}
               description="Reduce visual motion effects."
+            />
+            <Toggle
+              label="Easy read"
+              checked={settings.easyRead}
+              onChange={(v) => updateSettings({ easyRead: v })}
+              description="Simple words, a picture for each step, bigger text, and instructions read aloud."
             />
             <Toggle
               label="Voice coaching"
@@ -276,7 +281,7 @@ export function Settings() {
         </div>
 
         <div className="card p-5 mb-6">
-          <h2 className="font-display font-semibold text-warm-800 mb-4">Reminder and therapist mode</h2>
+          <h2 className="font-display font-medium text-xl text-primary-900 mb-4">Reminder and therapist mode</h2>
           <div className="grid sm:grid-cols-2 gap-4 mb-3">
             <Toggle
               label="Daily reminder"
@@ -312,13 +317,13 @@ export function Settings() {
             <button type="button" className="btn-secondary text-sm" onClick={() => void sendReminderNow()}>
               Send test reminder
             </button>
-            {last && <p className="text-xs text-warm-400">Last session: {new Date(last.endedAt).toLocaleString()}</p>}
+            {last && <p className="text-sm text-warm-500">Last session: {new Date(last.endedAt).toLocaleString()}</p>}
           </div>
           {toast && <p className="text-sm text-warm-500 mt-2">{toast}</p>}
         </div>
 
         <div className="card p-5 mb-6">
-          <h2 className="font-display font-semibold text-warm-800 mb-4">Governance and data controls</h2>
+          <h2 className="font-display font-medium text-xl text-primary-900 mb-4">Governance and data controls</h2>
           <div className="grid sm:grid-cols-2 gap-4 mb-3">
             <label className="text-sm text-warm-500">
               Retention policy (days)

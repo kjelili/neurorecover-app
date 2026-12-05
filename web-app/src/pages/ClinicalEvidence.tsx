@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { BackLink } from '../components/BackLink';
 import { useAppSettings } from '../context/AppSettingsContext';
 import { t } from '../utils/i18n';
 
@@ -6,12 +6,10 @@ export function ClinicalEvidence() {
   const { settings } = useAppSettings();
   return (
     <div className="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-      <div className="max-w-4xl mx-auto">
-        <div className="mb-6">
-          <Link to="/app" className="text-sm text-warm-400 hover:text-primary-600 transition-colors mb-1 inline-block">
-            ← {t(settings.language, 'common.backDashboard')}
-          </Link>
-          <h1 className="section-title">{t(settings.language, 'evidence.title')}</h1>
+      <div className="max-w-5xl mx-auto">
+        <div className="mb-8">
+          <BackLink label={t(settings.language, 'common.backDashboard')} />
+          <h1 className="font-display font-medium text-4xl sm:text-[2.75rem] text-primary-900 tracking-[-0.015em] leading-tight">{t(settings.language, 'evidence.title')}</h1>
         </div>
         <div className="card p-5 space-y-4 text-sm text-warm-600">
           <p>{t(settings.language, 'evidence.desc')}</p>

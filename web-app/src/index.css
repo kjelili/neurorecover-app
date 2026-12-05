@@ -38,6 +38,15 @@
     font-size: 1.08rem;
   }
 
+  /* Easy read: everything scales up slightly, with roomier lines */
+  html:has(body.a11y-easy-read) {
+    font-size: 112.5%;
+  }
+
+  body.a11y-easy-read {
+    line-height: 1.75;
+  }
+
   body.a11y-high-contrast {
     --color-primary: #081822;
     --color-text: #101010;

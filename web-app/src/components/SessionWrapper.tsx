@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Face } from './EasyRead';
+import { FATIGUE_CHOICES, PAIN_CHOICES } from '../config/easyRead';
 import type { EnergyLevel, GameType, SessionMetrics, SessionSummary } from '../types/session';
 import { saveSession } from '../utils/sessionStorage';
 import { computeQualityScore } from '../utils/recoveryInsights';
@@ -215,30 +217,61 @@ export function SessionWrapper({ game, children, getCurrentMetrics }: SessionWra
       {children}
       <div className="card p-4 mt-6">
         <p className="text-sm font-semibold text-warm-700 mb-3">{t(settings.language, 'session.checkin')}</p>
+        {settings.easyRead ? (
+          <div className="grid sm:grid-cols-2 gap-6 mb-3">
+            {([
+              ['How is your hand?', PAIN_CHOICES, painLevel, setPainLevel],
+              ['How tired are you?', FATIGUE_CHOICES, fatigueLevel, setFatigueLevel],
+            ] as const).map(([question, choices, value, setValue]) => (
+              <fieldset key={question}>
+                <legend className="text-lg font-bold text-primary-900 mb-2">{question}</legend>
+                <div className="grid grid-cols-3 gap-2">
+                  {choices.map((c) => (
+                    <button
+                      key={c.label}
+                      type="button"
+                      aria-pressed={value === c.value}
+                      onClick={() => setValue(c.value)}
+                      className={`tap-target flex flex-col items-center gap-1.5 rounded-2xl border-2 px-2 py-3 font-semibold transition-colors ${
+                        value === c.value
+                          ? 'border-primary-900 bg-primary-900 text-white'
+                          : 'border-warm-200 bg-white text-primary-900 hover:border-warm-300'
+                      }`}
+                    >
+                      <Face kind={c.face} />
+                      <span className="text-center leading-tight">{c.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            ))}
+          </div>
+        ) : (
         <div className="grid sm:grid-cols-2 gap-4 mb-3">
-          <label className="text-sm text-warm-500">
-            {t(settings.language, 'session.painLevel')}: <span className="font-semibold text-warm-700">{painLevel}/10</span>
-            <input
-              type="range"
-              min={0}
-              max={10}
-              value={painLevel}
-              onChange={(e) => setPainLevel(Number(e.target.value))}
-              className="w-full mt-1"
-            />
-          </label>
-          <label className="text-sm text-warm-500">
-            {t(settings.language, 'session.fatigueLevel')}: <span className="font-semibold text-warm-700">{fatigueLevel}/10</span>
-            <input
-              type="range"
-              min={0}
-              max={10}
-              value={fatigueLevel}
-              onChange={(e) => setFatigueLevel(Number(e.target.value))}
-              className="w-full mt-1"
-            />
-          </label>
-        </div>
+            <label className="text-sm text-warm-500">
+              {t(settings.language, 'session.painLevel')}: <span className="font-semibold text-warm-700">{painLevel}/10</span>
+              <input
+                type="range"
+                min={0}
+                max={10}
+                value={painLevel}
+                onChange={(e) => setPainLevel(Number(e.target.value))}
+                className="w-full mt-1"
+              />
+            </label>
+            <label className="text-sm text-warm-500">
+              {t(settings.language, 'session.fatigueLevel')}: <span className="font-semibold text-warm-700">{fatigueLevel}/10</span>
+              <input
+                type="range"
+                min={0}
+                max={10}
+                value={fatigueLevel}
+                onChange={(e) => setFatigueLevel(Number(e.target.value))}
+                className="w-full mt-1"
+              />
+            </label>
+          </div>
+        )}
         <label className="text-sm text-warm-500">
           {t(settings.language, 'session.notesTherapist')}
           <textarea
@@ -288,7 +321,7 @@ export function SessionCompleteScreen({ summary, onClose }: SessionCompleteScree
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h2 className="font-display font-semibold text-2xl text-warm-950 mb-1">{t(settings.language, 'session.completeTitle')}</h2>
+          <h2 className="font-display font-medium text-3xl text-primary-900 mb-1">{t(settings.language, 'session.completeTitle')}</h2>
           <p className="text-primary-600 font-medium">{t(settings.language, 'session.completeSub')}</p>
         </div>
 
@@ -319,7 +352,7 @@ export function SessionCompleteScreen({ summary, onClose }: SessionCompleteScree
           </div>
           {summary.annotations?.notes && (
             <div className="pt-2">
-              <p className="text-xs text-warm-400 mb-1">{t(settings.language, 'session.note')}</p>
+              <p className="text-sm text-warm-500 mb-1">{t(settings.language, 'session.note')}</p>
               <p className="text-sm text-warm-700 bg-warm-50 border border-warm-200 rounded-lg px-3 py-2">
                 {summary.annotations.notes}
               </p>

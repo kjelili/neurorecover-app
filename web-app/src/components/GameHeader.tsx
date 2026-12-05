@@ -4,6 +4,7 @@ import type { GameType } from '../types/session';
 import { EXERCISE_THEME } from '../config/exerciseTheme';
 import { useAppSettings } from '../context/AppSettingsContext';
 import { handInstruction } from '../utils/affectedHand';
+import { EasyReadSteps } from './EasyRead';
 
 interface GameHeaderProps {
   game: GameType;
@@ -40,6 +41,7 @@ export function GameHeader({ game, title, backLabel }: GameHeaderProps) {
           {instruction}
         </p>
       )}
+      {settings.easyRead && <EasyReadSteps game={game} />}
     </div>
   );
 }

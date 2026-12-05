@@ -1,3 +1,4 @@
+import { BackLink } from '../components/BackLink';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { exportTherapistBundleJson, getAssessments, PROTOCOL_TEMPLATES, saveAssessment } from '../utils/clinicalTools';
@@ -80,12 +81,10 @@ export function ClinicalTools() {
   return (
     <div className="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
       <div className="max-w-5xl mx-auto">
-        <div className="mb-6">
-          <Link to="/app" className="text-sm text-warm-400 hover:text-primary-600 transition-colors mb-1 inline-block">
-            ← {t(settings.language, 'common.backDashboard')}
-          </Link>
-          <h1 className="section-title">{t(settings.language, 'clinical.title')}</h1>
-          <p className="text-sm text-warm-500 mt-1">{t(settings.language, 'common.activeProfile')}: {profile.name}</p>
+        <div className="mb-8">
+          <BackLink label={t(settings.language, 'common.backDashboard')} />
+          <h1 className="font-display font-medium text-4xl sm:text-[2.75rem] text-primary-900 tracking-[-0.015em] leading-tight">{t(settings.language, 'clinical.title')}</h1>
+          <p className="text-warm-600 mt-1">{t(settings.language, 'common.activeProfile')}: {profile.name}</p>
           <div className="flex flex-wrap gap-2 mt-3">
             <button type="button" className="btn-secondary text-sm" onClick={downloadBundle}>
               Export therapist bundle (JSON)
@@ -104,7 +103,7 @@ export function ClinicalTools() {
         </div>
 
         <div className="card p-5 mb-6">
-          <h2 className="font-display font-semibold text-warm-800 mb-3">Therapist quick onboarding</h2>
+          <h2 className="font-display font-medium text-xl text-primary-900 mb-3">Therapist quick onboarding</h2>
           <ol className="text-sm text-warm-600 list-decimal ml-5 space-y-1">
             <li>Select or create patient profile in Settings.</li>
             <li>Pick stage-appropriate protocol template.</li>
@@ -115,7 +114,7 @@ export function ClinicalTools() {
         </div>
 
         <div className="card p-5 mb-6">
-          <h2 className="font-display font-semibold text-warm-800 mb-3">{t(settings.language, 'clinical.protocols')}</h2>
+          <h2 className="font-display font-medium text-xl text-primary-900 mb-3">{t(settings.language, 'clinical.protocols')}</h2>
           <div className="grid md:grid-cols-3 gap-3">
             {PROTOCOL_TEMPLATES.map((p) => (
               <button
@@ -127,7 +126,7 @@ export function ClinicalTools() {
                 }`}
               >
                 <p className="font-semibold text-warm-800 text-sm">{p.name}</p>
-                <p className="text-xs text-warm-500 mt-1">{p.focus}</p>
+                <p className="text-sm text-warm-500 mt-1">{p.focus}</p>
                 <p className="text-xs text-primary-700 mt-2">{p.sessionMinutes} min/session • {p.weeklySessions}x/week</p>
                 <p className="text-[11px] text-warm-500 mt-1">Stage: {p.stage} • Profile: {p.targetProfile}</p>
               </button>
@@ -142,7 +141,7 @@ export function ClinicalTools() {
         </div>
 
         <div className="card p-5 mb-6">
-          <h2 className="font-display font-semibold text-warm-800 mb-3">{t(settings.language, 'clinical.assessment')}</h2>
+          <h2 className="font-display font-medium text-xl text-primary-900 mb-3">{t(settings.language, 'clinical.assessment')}</h2>
           <div className="grid md:grid-cols-2 gap-4">
             <label className="text-sm text-warm-500">
               Assessor
@@ -231,7 +230,7 @@ export function ClinicalTools() {
         </div>
 
         <div className="card p-5">
-          <h2 className="font-display font-semibold text-warm-800 mb-3">{t(settings.language, 'clinical.history')}</h2>
+          <h2 className="font-display font-medium text-xl text-primary-900 mb-3">{t(settings.language, 'clinical.history')}</h2>
           {assessments.length === 0 ? (
             <p className="text-sm text-warm-500">No assessments saved yet for this profile.</p>
           ) : (
@@ -241,13 +240,13 @@ export function ClinicalTools() {
                   <p className="text-sm font-semibold text-warm-800">
                     {new Date(a.createdAt).toLocaleString()} • {PROTOCOL_TEMPLATES.find((p) => p.id === a.protocolId)?.name ?? a.protocolId}
                   </p>
-                  <p className="text-xs text-warm-500 mt-1">
+                  <p className="text-sm text-warm-500 mt-1">
                     Assessor: {a.assessor} • Pain {a.prePain}{'->'}{a.postPain} • Fatigue {a.preFatigue}{'->'}{a.postFatigue}
                   </p>
-                  <p className="text-xs text-warm-500 mt-1">
+                  <p className="text-sm text-warm-500 mt-1">
                     FMA-hand: {a.fmaHandEstimate}/14 • ARAT: {a.aratEstimate}/57 • MAL: {a.malAmount.toFixed(1)}/{a.malQuality.toFixed(1)}
                   </p>
-                  <p className="text-xs text-warm-500 mt-1">
+                  <p className="text-sm text-warm-500 mt-1">
                     PROMIS pain/fatigue: {a.promPainInterference}/{a.promFatigue}
                   </p>
                   {a.notes && <p className="text-sm text-warm-600 mt-2">{a.notes}</p>}

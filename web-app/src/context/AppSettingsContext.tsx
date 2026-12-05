@@ -28,6 +28,7 @@ export function AppSettingsProvider({ children }: { children: React.ReactNode })
     document.body.classList.toggle('a11y-high-contrast', settings.highContrast);
     document.body.classList.toggle('a11y-large-text', settings.largeText);
     document.body.classList.toggle('a11y-reduced-motion', settings.reducedMotion);
+    document.body.classList.toggle('a11y-easy-read', settings.easyRead);
   }, [settings]);
 
   useEffect(() => {
