@@ -591,7 +591,10 @@ export function LandingPage() {
             </p>
             <p>
               <Link to="/help" className="font-semibold text-primary-800 underline underline-offset-2">Help and safety</Link>
-              {' '}or call the Stroke Association Helpline on{' '}
+              <span aria-hidden className="mx-2 text-warm-300">|</span>
+              <Link to="/carers" className="font-semibold text-primary-800 underline underline-offset-2">Guide for carers</Link>
+              <br />
+              Or call the Stroke Association Helpline on{' '}
               <a href="tel:03033033100" className="font-semibold text-primary-800 whitespace-nowrap">0303 3033 100</a>
             </p>
           </div>

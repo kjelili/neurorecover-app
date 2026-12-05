@@ -15,7 +15,8 @@ interface GameHeaderProps {
 /** Shared game-page header: back link + brand icon tile + title. */
 export function GameHeader({ game, title, backLabel }: GameHeaderProps) {
   const { settings } = useAppSettings();
-  const instruction = handInstruction(settings.affectedHand, game);
+  const oneHand = settings.trackOneHand && (settings.affectedHand === 'left' || settings.affectedHand === 'right');
+  const instruction = handInstruction(settings.affectedHand, game, oneHand);
   return (
     <div className="mb-6">
       <Link to="/app" className="inline-flex items-center gap-1.5 text-warm-600 font-semibold hover:text-primary-900 transition-colors mb-3">

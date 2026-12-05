@@ -214,6 +214,26 @@ export function Settings() {
                 ))}
               </select>
             </label>
+            <div className="sm:col-span-2 space-y-3">
+              <Toggle
+                label="Only track the hand I'm training"
+                checked={settings.trackOneHand}
+                onChange={(v) => updateSettings({ trackOneHand: v })}
+                description={
+                  settings.affectedHand === 'left' || settings.affectedHand === 'right'
+                    ? 'Games ignore your other hand. Mirror Match tracks your stronger hand instead.'
+                    : 'Choose left or right above to use this.'
+                }
+              />
+              {settings.trackOneHand && (
+                <Toggle
+                  label="Tracking picks the wrong hand? Swap left and right"
+                  checked={settings.swapHandedness}
+                  onChange={(v) => updateSettings({ swapHandedness: v })}
+                  description="Some cameras report hands the other way round. Open any exercise to check."
+                />
+              )}
+            </div>
             <label className="text-sm text-warm-500">
               Weekly goal (sessions)
               <input

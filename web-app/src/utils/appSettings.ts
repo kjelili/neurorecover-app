@@ -27,6 +27,10 @@ export interface AppSettings {
   attentionSide: AttentionSide;
   /** Simple words, pictures, bigger text and spoken instructions */
   easyRead: boolean;
+  /** Only track the hand being trained (needs affectedHand set to left or right) */
+  trackOneHand: boolean;
+  /** Some cameras report left and right the other way round; this flips them */
+  swapHandedness: boolean;
   onboardingCompleted: boolean;
   consentAccepted: boolean;
   retentionDays: number;
@@ -51,6 +55,8 @@ export const defaultSettings: AppSettings = {
   affectedHand: 'unsure',
   attentionSide: 'none',
   easyRead: false,
+  trackOneHand: false,
+  swapHandedness: false,
   onboardingCompleted: false,
   consentAccepted: false,
   retentionDays: 365,
@@ -77,6 +83,8 @@ export function loadAppSettings(): AppSettings {
         ? (parsed.affectedHand as AffectedHand)
         : defaultSettings.affectedHand,
       easyRead: parsed.easyRead === true,
+      trackOneHand: parsed.trackOneHand === true,
+      swapHandedness: parsed.swapHandedness === true,
       attentionSide: ATTENTION_SIDE_OPTIONS.some((o) => o.value === parsed.attentionSide)
         ? (parsed.attentionSide as AttentionSide)
         : defaultSettings.attentionSide,

@@ -12,6 +12,7 @@ import { Onboarding } from './pages/Onboarding';
 import { AdminConsole } from './pages/AdminConsole';
 import { ClinicalEvidence } from './pages/ClinicalEvidence';
 import { HelpPage } from './pages/HelpPage';
+import { CarerGuide } from './pages/CarerGuide';
 
 const Progress = lazy(() => import('./pages/Progress').then(m => ({ default: m.Progress })));
 const PianoGame = lazy(() => import('./games/PianoGame').then(m => ({ default: m.PianoGame })));
@@ -60,6 +61,7 @@ function App() {
               <Route path="/" element={<LandingPage />} />
               <Route path="/onboarding" element={<Onboarding />} />
               <Route path="/help" element={<HelpPage />} />
+              <Route path="/carers" element={<CarerGuide />} />
               <Route path="/app" element={<GuardedAppShell />}>
                 <Route index element={<Dashboard />} />
                 <Route path="progress" element={<Progress />} />

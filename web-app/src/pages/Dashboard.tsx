@@ -71,6 +71,11 @@ export function Dashboard() {
           </p>
         </div>
 
+        <p className="-mt-5 mb-8 text-warm-600">
+          Helping someone practise?{' '}
+          <Link to="/carers" className="font-semibold text-primary-700 underline underline-offset-2">Read the carer guide</Link>
+        </p>
+
         {lastSessionDaysAgo != null && lastSessionDaysAgo >= 2 && (
           <div className="rounded-2xl px-5 py-4 mb-6 bg-signal-100 border border-signal-300">
             <p className="text-primary-900">

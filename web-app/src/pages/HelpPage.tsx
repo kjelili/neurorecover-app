@@ -116,6 +116,22 @@ export function HelpPage() {
             </section>
           </div>
 
+          <Link
+            to="/carers"
+            className="group flex flex-wrap items-center justify-between gap-4 rounded-[28px] bg-white border border-warm-200 px-7 py-6 sm:px-9 mb-6 hover:border-primary-300 transition-colors"
+          >
+            <span>
+              <span className="block font-display font-medium text-2xl text-primary-900">Helping someone practise?</span>
+              <span className="block text-warm-600">Read our short guide for carers and family.</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 font-bold text-primary-900">
+              Carer guide
+              <svg viewBox="0 0 20 20" className="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M4 10h11M11 5l5 5-5 5" />
+              </svg>
+            </span>
+          </Link>
+
           {/* Support */}
           <section aria-labelledby="support" className="rounded-[28px] bg-primary-900 text-white p-7 sm:p-10">
             <h2 id="support" className="font-display font-medium text-3xl sm:text-4xl leading-tight mb-2">

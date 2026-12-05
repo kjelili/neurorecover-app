@@ -63,7 +63,7 @@ export function MirrorMatchGame() {
     landmarksRef.current = results[0].landmarks;
   }, []);
 
-  useHandTracking({ videoRef, numHands: 1, onResults, enabled: videoReady });
+  useHandTracking({ videoRef, numHands: 1, onResults, enabled: videoReady, trainHand: 'stronger' });
 
   // Main render + game loop
   useEffect(() => {
