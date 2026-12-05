@@ -47,7 +47,7 @@ export function Dashboard() {
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="font-display font-extrabold text-4xl sm:text-5xl text-primary-900 tracking-[-0.03em] leading-[1.05] mb-2">
+          <h1 className="font-display font-medium text-4xl sm:text-5xl text-primary-900 tracking-[-0.015em] leading-[1.05] mb-2">
             {new Date().getHours() < 12
               ? t(settings.language, 'dash.greetingMorning')
               : new Date().getHours() < 18
@@ -79,7 +79,7 @@ export function Dashboard() {
             <div className="bg-primary-900 p-5 sm:p-6">
               <p className="text-primary-300 text-sm mb-1">{t(settings.language, 'dash.thisWeek')}</p>
               <p className="flex items-baseline gap-1.5">
-                <span className={`font-display font-bold text-4xl tabular-nums ${sessionsThisWeek.length >= weeklyGoal ? 'text-putty-green' : 'text-white'}`}>
+                <span className={`font-sans font-bold text-4xl tabular-nums ${sessionsThisWeek.length >= weeklyGoal ? 'text-putty-green' : 'text-white'}`}>
                   {sessionsThisWeek.length}
                 </span>
                 <span className="text-primary-300">of {weeklyGoal}</span>
@@ -94,14 +94,14 @@ export function Dashboard() {
             <div className="bg-primary-900 p-5 sm:p-6">
               <p className="text-primary-300 text-sm mb-1">{t(settings.language, 'dash.streak')}</p>
               <p className="flex items-baseline gap-1.5">
-                <span className="font-display font-bold text-4xl tabular-nums">{streak}</span>
+                <span className="font-sans font-bold text-4xl tabular-nums">{streak}</span>
                 <span className="text-primary-300">day{streak !== 1 ? 's' : ''}</span>
               </p>
             </div>
             <div className="bg-primary-900 p-5 sm:p-6">
               <p className="text-primary-300 text-sm mb-1">{t(settings.language, 'dash.totalTime')}</p>
               <p className="flex items-baseline gap-1.5">
-                <span className="font-display font-bold text-4xl tabular-nums">{Math.round(totalMinutes)}</span>
+                <span className="font-sans font-bold text-4xl tabular-nums">{Math.round(totalMinutes)}</span>
                 <span className="text-primary-300">min</span>
               </p>
             </div>
@@ -112,7 +112,7 @@ export function Dashboard() {
               {recentSessions.length > 0 ? (
                 <>
                   <p className="flex items-baseline gap-1.5">
-                    <span className="font-display font-bold text-4xl tabular-nums text-signal-400">{averageQuality}</span>
+                    <span className="font-sans font-bold text-4xl tabular-nums text-signal-400">{averageQuality}</span>
                     <span className="text-primary-300">/ 100</span>
                   </p>
                   <p className="text-sm text-primary-200 mt-1">
@@ -120,7 +120,7 @@ export function Dashboard() {
                   </p>
                 </>
               ) : (
-                <span className="font-display font-bold text-4xl tabular-nums">{totalSessions}</span>
+                <span className="font-sans font-bold text-4xl tabular-nums">{totalSessions}</span>
               )}
             </div>
           </div>
@@ -128,7 +128,7 @@ export function Dashboard() {
 
         {/* Exercises grid */}
         <section className="mb-10">
-          <h2 className="font-display font-bold text-2xl text-primary-900 tracking-tight mb-4">{t(settings.language, 'dash.exercises')}</h2>
+          <h2 className="font-display font-semibold text-2xl text-primary-900 tracking-tight mb-4">{t(settings.language, 'dash.exercises')}</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-6 gap-4">
             {games.map((game, i) => {
               const theme = EXERCISE_THEME[game.id];
@@ -144,7 +144,7 @@ export function Dashboard() {
                     </span>
                     <span className="text-sm font-semibold text-primary-800 bg-white/70 rounded-full px-2.5 py-0.5">{theme.trains}</span>
                   </div>
-                  <h3 className="font-display font-bold text-xl text-primary-900 mb-1">{game.label}</h3>
+                  <h3 className="font-display font-semibold text-xl text-primary-900 mb-1">{game.label}</h3>
                   <p className="text-warm-700 leading-relaxed">{game.description}</p>
                   <span className="mt-4 inline-flex items-center gap-1.5 font-bold text-primary-900">
                     Start
@@ -161,7 +161,7 @@ export function Dashboard() {
         {/* Last session */}
         {lastSession && typeof lastSession.endedAt === 'number' && (
           <div className="mb-8">
-            <h2 className="font-display font-bold text-2xl text-primary-900 tracking-tight mb-4">{t(settings.language, 'dash.lastSession')}</h2>
+            <h2 className="font-display font-semibold text-2xl text-primary-900 tracking-tight mb-4">{t(settings.language, 'dash.lastSession')}</h2>
             <div className="card p-5 flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${EXERCISE_THEME[lastSession.game].chip} ${EXERCISE_THEME[lastSession.game].ink}`}>
@@ -184,7 +184,7 @@ export function Dashboard() {
         {recentSessions.length > 1 && (
           <div className="mb-8">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-display font-bold text-2xl text-primary-900 tracking-tight">{t(settings.language, 'dash.recentActivity')}</h2>
+              <h2 className="font-display font-semibold text-2xl text-primary-900 tracking-tight">{t(settings.language, 'dash.recentActivity')}</h2>
               <Link to="/app/progress" className="text-sm text-primary-600 font-medium hover:text-primary-700">
                 {t(settings.language, 'dash.viewAll')}
               </Link>
@@ -224,7 +224,7 @@ export function Dashboard() {
         </div>
 
         <div className="card p-5">
-          <h2 className="font-display font-bold text-xl text-primary-900 tracking-tight mb-3">{t(settings.language, 'dash.recommendedNext')}</h2>
+          <h2 className="font-display font-semibold text-xl text-primary-900 tracking-tight mb-3">{t(settings.language, 'dash.recommendedNext')}</h2>
           <div className="space-y-3">
             {recommendations.map((rec) => (
               <div key={rec.title} className="border border-warm-200 rounded-xl p-3 bg-white">
@@ -248,7 +248,7 @@ export function Dashboard() {
         </div>
 
         <div className="card p-5 mt-8">
-          <h2 className="font-display font-bold text-xl text-primary-900 tracking-tight mb-3">{t(settings.language, 'dash.riskAlerts')}</h2>
+          <h2 className="font-display font-semibold text-xl text-primary-900 tracking-tight mb-3">{t(settings.language, 'dash.riskAlerts')}</h2>
           <div className="space-y-3">
             {riskAlerts.map((alert) => (
               <div key={alert.id} className="border border-warm-200 rounded-xl p-3 bg-white">

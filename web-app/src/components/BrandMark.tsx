@@ -35,7 +35,7 @@ export function BrandMark({ className = '', withName = true, tone = 'dark' }: Br
       <BrandSymbol className={`w-9 h-9 rounded-[9px] ${tone === 'light' ? 'ring-1 ring-primary-600' : ''}`} />
       {withName && (
         <span
-          className={`font-display font-bold text-[1.2rem] tracking-tight ${
+          className={`font-sans font-bold text-[1.15rem] tracking-[-0.01em] ${
             tone === 'dark' ? 'text-primary-900' : 'text-white'
           }`}
         >

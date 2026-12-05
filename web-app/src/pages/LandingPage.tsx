@@ -145,11 +145,11 @@ function TrackingViewport() {
       <dl className="grid grid-cols-2 gap-px bg-primary-800 mt-5 border-t border-primary-800">
         <div className="bg-primary-900 px-5 py-4">
           <dt className="text-sm text-primary-300">Finger extension</dt>
-          <dd className="font-display font-bold text-3xl tabular-nums mt-0.5">{extension}°</dd>
+          <dd className="font-sans font-bold text-3xl tabular-nums mt-0.5">{extension}°</dd>
         </div>
         <div className="bg-primary-900 px-5 py-4">
           <dt className="text-sm text-primary-300">Hand openness</dt>
-          <dd className="font-display font-bold text-3xl tabular-nums mt-0.5 text-signal-400">{pct}%</dd>
+          <dd className="font-sans font-bold text-3xl tabular-nums mt-0.5 text-signal-400">{pct}%</dd>
         </div>
       </dl>
 
@@ -310,24 +310,25 @@ export function LandingPage() {
       <main id="main">
         {/* Hero */}
         <section className="px-5 sm:px-8 pt-6 pb-20 sm:pt-12 lg:pb-28">
-          <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.15fr_1fr] gap-12 lg:gap-16 items-center">
+          <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.1fr_1fr] gap-12 lg:gap-20 items-center">
             <div>
-              <h1 className="font-display font-extrabold text-primary-900 tracking-[-0.035em] leading-[0.95] text-[3.4rem] sm:text-7xl lg:text-[5.6rem] mb-7">
-                Watch your hand come&nbsp;back.
+              <h1 className="font-display font-medium text-primary-900 tracking-[-0.02em] leading-[1.04] text-[2.9rem] sm:text-6xl lg:text-[4.4rem] mb-6">
+                Watch your hand <br className="hidden sm:block" />
+                come back.
               </h1>
-              <p className="text-lg sm:text-xl text-warm-700 leading-relaxed max-w-[34rem] mb-9">
+              <p className="text-lg sm:text-[1.2rem] text-warm-700 leading-relaxed max-w-[31rem] mb-9">
                 NeuroRecover turns hand therapy after a stroke into five short games. Your camera
                 tracks 21 points on your hand and measures the progress you can't always feel.
               </p>
               <div className="flex flex-wrap gap-3 mb-9">
-                <Link to="/app" className="btn-primary text-lg !px-8 !py-3.5">
+                <Link to="/app" className="btn-primary !px-7 !py-3.5">
                   {t(lang, 'landing.cta1')}
                 </Link>
-                <a href="#exercises" className="btn-secondary text-lg !px-8 !py-3.5">
+                <a href="#exercises" className="btn-secondary !px-7 !py-3.5">
                   See the exercises
                 </a>
               </div>
-              <ul className="flex flex-wrap gap-x-6 gap-y-2 text-warm-700">
+              <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[0.95rem] text-warm-600">
                 <li className="flex items-center gap-2"><Check />No wearables</li>
                 <li className="flex items-center gap-2"><Check />No account</li>
                 <li className="flex items-center gap-2"><Check />Data stays on your device</li>
@@ -342,10 +343,10 @@ export function LandingPage() {
 
         {/* Exercises */}
         <section id="exercises" className="px-5 sm:px-8 py-20 sm:py-28 bg-white scroll-mt-4">
-          <div className="max-w-6xl mx-auto grid lg:grid-cols-[1fr_2fr] gap-12 lg:gap-16">
+          <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.15fr_1.85fr] gap-12 lg:gap-16">
             <div className="lg:sticky lg:top-10 self-start">
-              <h2 className="font-display font-bold text-4xl sm:text-5xl text-primary-900 tracking-[-0.03em] leading-[1.02] mb-5">
-                Five games. Each one trains a movement you use every day.
+              <h2 className="font-display font-medium text-[2.1rem] sm:text-[2.75rem] text-primary-900 tracking-[-0.015em] leading-[1.1] mb-5">
+                Five exercises, each built around a movement you use every day.
               </h2>
               <p className="text-lg text-warm-600 max-w-md">
                 Pick any game from your dashboard. Each is colour-coded, so you can find your
@@ -353,29 +354,29 @@ export function LandingPage() {
               </p>
             </div>
 
-            <ul className="divide-y divide-warm-200 border-y border-warm-200">
+            <ul className="divide-y divide-warm-200">
               {EXERCISES.map((ex) => {
                 const theme = EXERCISE_THEME[ex.game];
                 return (
                   <li key={ex.game}>
                     <Link
                       to={ex.path}
-                      className="group grid grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_auto] gap-x-5 gap-y-1 items-start py-7 focus-visible:outline-offset-4"
+                      className="group grid grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_auto] gap-x-5 gap-y-1 items-start py-6 rounded-xl -mx-3 px-3 hover:bg-warm-50 transition-colors focus-visible:outline-offset-2"
                     >
-                      <span className={`row-span-2 w-16 h-16 rounded-[20px] flex items-center justify-center ${theme.chip} ${theme.ink} transition-transform duration-200 group-hover:-rotate-6`}>
-                        <GameIcon game={ex.game} className="w-8 h-8" strokeWidth={2} />
+                      <span className={`row-span-2 w-12 h-12 rounded-2xl flex items-center justify-center ${theme.chip} ${theme.ink}`}>
+                        <GameIcon game={ex.game} className="w-6 h-6" strokeWidth={2} />
                       </span>
-                      <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                        <span className="font-display font-bold text-2xl text-primary-900 tracking-tight">{ex.title}</span>
-                        <span className={`text-sm font-semibold text-primary-800 rounded-full px-2.5 py-0.5 ${theme.tile}`}>{theme.trains}</span>
+                      <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                        <span className="font-sans font-bold text-xl text-primary-900">{ex.title}</span>
+                        <span className="text-[0.95rem] text-warm-500">{theme.trains}</span>
                       </span>
-                      <span className="hidden sm:flex row-span-2 self-center items-center gap-1.5 font-bold text-primary-700 group-hover:text-primary-900">
+                      <span className="hidden sm:flex row-span-2 self-center items-center gap-1.5 font-semibold text-warm-500 group-hover:text-primary-900 transition-colors">
                         Play
                         <svg viewBox="0 0 20 20" className="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                           <path d="M4 10h11M11 5l5 5-5 5" />
                         </svg>
                       </span>
-                      <span className="text-warm-600 leading-relaxed max-w-xl">{ex.desc}</span>
+                      <span className="text-warm-600 leading-relaxed max-w-xl text-[0.98rem]">{ex.desc}</span>
                     </Link>
                   </li>
                 );
@@ -387,16 +388,19 @@ export function LandingPage() {
         {/* How a session works */}
         <section id="how-it-works" className="px-5 sm:px-8 py-20 sm:py-28 scroll-mt-4">
           <div className="max-w-6xl mx-auto">
-            <h2 className="font-display font-bold text-4xl sm:text-5xl text-primary-900 tracking-[-0.03em] leading-[1.02] mb-14 max-w-2xl">
-              A session takes less time than making a cup of tea.
+            <h2 className="font-display font-medium text-[2.1rem] sm:text-[2.75rem] text-primary-900 tracking-[-0.015em] leading-[1.1] mb-12 max-w-2xl">
+              A session takes about as long as boiling a kettle.
             </h2>
-            <ol className="grid md:grid-cols-3 gap-10 md:gap-8">
+            <ol className="grid md:grid-cols-3 gap-10 md:gap-10">
               {STEPS.map(([title, desc], i) => (
                 <li key={title} className="relative">
-                  <span className="font-display font-extrabold text-[5.5rem] leading-none text-primary-900/10 block mb-2 tabular-nums" aria-hidden>
-                    {i + 1}
-                  </span>
-                  <h3 className="font-display font-bold text-2xl text-primary-900 mb-2">
+                  <div className="flex items-center gap-4 mb-5" aria-hidden>
+                    <span className="w-10 h-10 rounded-full border-2 border-primary-900 text-primary-900 font-bold flex items-center justify-center tabular-nums flex-shrink-0">
+                      {i + 1}
+                    </span>
+                    {i < STEPS.length - 1 && <span className="hidden md:block h-px flex-1 bg-warm-300" />}
+                  </div>
+                  <h3 className="font-sans font-bold text-xl text-primary-900 mb-2">
                     <span className="sr-only">Step {i + 1}: </span>{title}
                   </h3>
                   <p className="text-warm-600 leading-relaxed max-w-sm">{desc}</p>
@@ -410,7 +414,7 @@ export function LandingPage() {
         <section className="px-5 sm:px-8 py-20 sm:py-28 bg-primary-900 text-white">
           <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-14 lg:gap-20 items-center">
             <div>
-              <h2 className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.02] mb-5">
+              <h2 className="font-display font-medium text-[2.1rem] sm:text-[2.75rem] tracking-[-0.015em] leading-[1.1] mb-5">
                 Progress you can see, in numbers your therapist can use.
               </h2>
               <p className="text-lg text-primary-200 mb-10 max-w-lg">
@@ -436,7 +440,7 @@ export function LandingPage() {
         <section id="therapists" className="px-5 sm:px-8 py-20 sm:py-28 scroll-mt-4">
           <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.25fr_1fr] gap-6">
             <div className="rounded-[28px] bg-white border border-warm-200 p-8 sm:p-12">
-              <h2 className="font-display font-bold text-3xl sm:text-4xl text-primary-900 tracking-[-0.025em] leading-tight mb-4">
+              <h2 className="font-display font-medium text-3xl sm:text-[2.25rem] text-primary-900 tracking-[-0.01em] leading-[1.15] mb-4">
                 Built to sit alongside your care team
               </h2>
               <p className="text-warm-600 text-lg mb-8 max-w-lg">
@@ -456,13 +460,13 @@ export function LandingPage() {
                 ))}
               </ul>
             </div>
-            <div className="rounded-[28px] bg-putty-green/15 border border-putty-green/30 p-8 sm:p-12 flex flex-col">
+            <div className="rounded-[28px] bg-[#e4efe9] p-8 sm:p-12 flex flex-col">
               <svg viewBox="0 0 48 48" className="w-12 h-12 mb-6 text-primary-900" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <rect x="10" y="21" width="28" height="20" rx="5" />
                 <path d="M16 21v-5a8 8 0 0 1 16 0v5" />
                 <circle cx="24" cy="31" r="2.5" fill="currentColor" />
               </svg>
-              <h2 className="font-display font-bold text-3xl text-primary-900 tracking-[-0.025em] leading-tight mb-4">
+              <h2 className="font-display font-medium text-3xl text-primary-900 tracking-[-0.01em] leading-[1.15] mb-4">
                 Your hand never leaves your device
               </h2>
               <p className="text-warm-700 text-lg leading-relaxed">
@@ -475,18 +479,18 @@ export function LandingPage() {
 
         {/* Closing CTA */}
         <section className="px-5 sm:px-8 pb-20 sm:pb-28">
-          <div className="max-w-6xl mx-auto rounded-[32px] bg-signal-400 px-8 py-14 sm:px-14 sm:py-20 grid md:grid-cols-[1fr_auto] gap-8 items-center">
+          <div className="max-w-6xl mx-auto rounded-[32px] bg-primary-900 px-8 py-14 sm:px-14 sm:py-16 grid md:grid-cols-[1fr_auto] gap-8 items-center">
             <div>
-              <h2 className="font-display font-extrabold text-4xl sm:text-6xl text-primary-900 tracking-[-0.035em] leading-[0.98] mb-4">
+              <h2 className="font-display font-medium text-4xl sm:text-5xl text-white tracking-[-0.015em] leading-[1.08] mb-3">
                 Two minutes is enough to start.
               </h2>
-              <p className="text-primary-900/80 text-lg max-w-lg">
+              <p className="text-primary-200 text-lg max-w-lg">
                 Free to use on a phone, tablet or computer with a camera.
               </p>
             </div>
             <Link
               to="/app"
-              className="tap-target inline-flex items-center justify-center rounded-full bg-primary-900 text-white font-bold text-lg px-9 py-4 hover:bg-primary-800 focus-visible:ring-4 focus-visible:ring-primary-900/30 transition-colors"
+              className="btn-primary !px-8 !py-4 text-lg"
             >
               {t(lang, 'landing.cta1')}
             </Link>

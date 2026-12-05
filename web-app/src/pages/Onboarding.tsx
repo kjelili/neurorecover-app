@@ -37,7 +37,7 @@ export function Onboarding() {
           <BrandMark tone="light" />
         </Link>
         <div className="mt-10 lg:mt-auto lg:mb-auto max-w-md">
-          <p className="font-display font-extrabold text-4xl sm:text-5xl tracking-[-0.03em] leading-[1.02] mb-4">
+          <p className="font-display font-medium text-4xl sm:text-5xl tracking-[-0.015em] leading-[1.02] mb-4">
             Set up once. Then straight into your first session.
           </p>
           <p className="text-primary-200 text-lg hidden sm:block">
@@ -48,7 +48,7 @@ export function Onboarding() {
 
       <main className="px-6 py-10 sm:px-10 lg:py-16 flex items-center">
         <div className="w-full max-w-xl mx-auto">
-          <h1 className="font-display font-bold text-3xl sm:text-4xl text-primary-900 tracking-tight mb-2">{t(settings.language, 'onboarding.title')}</h1>
+          <h1 className="font-display font-semibold text-3xl sm:text-4xl text-primary-900 tracking-tight mb-2">{t(settings.language, 'onboarding.title')}</h1>
           <p className="text-warm-600 text-lg mb-8">
             {t(settings.language, 'onboarding.desc')}
           </p>

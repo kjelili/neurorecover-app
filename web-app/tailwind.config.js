@@ -14,7 +14,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ['"Atkinson Hyperlegible Next Variable"', '"Atkinson Hyperlegible Next"', '"Atkinson Hyperlegible"', 'system-ui', 'sans-serif'],
-        display: ['"Bricolage Grotesque Variable"', '"Bricolage Grotesque"', '"Atkinson Hyperlegible Next"', 'system-ui', 'sans-serif'],
+        display: ['"Newsreader Variable"', 'Newsreader', 'Georgia', 'serif'],
         mono: ['"Atkinson Hyperlegible Mono"', 'ui-monospace', 'monospace'],
       },
       colors: {

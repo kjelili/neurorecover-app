@@ -155,21 +155,21 @@ export function Progress() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <div className="card p-4">
             <p className="text-warm-400 text-xs font-medium uppercase tracking-wider mb-1">{t(settings.language, 'dash.totalTime')}</p>
-            <span className="font-display font-bold text-2xl text-warm-800">{Math.round(totalMinutes)} min</span>
+            <span className="font-display font-semibold text-2xl text-warm-800">{Math.round(totalMinutes)} min</span>
           </div>
           <div className="card p-4">
             <p className="text-warm-400 text-xs font-medium uppercase tracking-wider mb-1">{t(settings.language, 'dash.sessions')}</p>
-            <span className="font-display font-bold text-2xl text-warm-800">{valid.length}</span>
+            <span className="font-display font-semibold text-2xl text-warm-800">{valid.length}</span>
           </div>
           <div className="card p-4">
             <p className="text-warm-400 text-xs font-medium uppercase tracking-wider mb-1">{t(settings.language, 'dash.thisWeek')}</p>
-            <span className={`font-display font-bold text-2xl ${sessionsThisWeek.length >= settings.weeklyGoalSessions ? 'text-green-600' : 'text-warm-800'}`}>
+            <span className={`font-display font-semibold text-2xl ${sessionsThisWeek.length >= settings.weeklyGoalSessions ? 'text-green-600' : 'text-warm-800'}`}>
               {sessionsThisWeek.length}/{settings.weeklyGoalSessions}
             </span>
           </div>
           <div className="card p-4">
             <p className="text-warm-400 text-xs font-medium uppercase tracking-wider mb-1">{t(settings.language, 'dash.streak')}</p>
-            <span className="font-display font-bold text-2xl text-warm-800">{streak} day{streak !== 1 ? 's' : ''}</span>
+            <span className="font-display font-semibold text-2xl text-warm-800">{streak} day{streak !== 1 ? 's' : ''}</span>
           </div>
         </div>
 
@@ -177,7 +177,7 @@ export function Progress() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-warm-400 text-xs font-medium uppercase tracking-wider mb-1">{t(settings.language, 'progress.qualityTrend')}</p>
-              <p className="font-display font-bold text-2xl text-primary-700">{qualityTrend}/100</p>
+              <p className="font-display font-semibold text-2xl text-primary-700">{qualityTrend}/100</p>
               <p className="text-xs text-warm-500 mt-1">
                 Baseline: {baselineQuality}/100 ({qualityDelta >= 0 ? '+' : ''}{qualityDelta})
               </p>

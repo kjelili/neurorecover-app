@@ -162,7 +162,7 @@ export function BubbleGame() {
               <div className="pointer-events-none absolute -top-10 -right-10 w-32 h-32 rounded-full bg-white/10" />
               <div className="pointer-events-none absolute -bottom-12 -left-8 w-36 h-36 rounded-full bg-accent-500/20" />
               <p className="text-primary-200 text-sm font-medium mb-1 tracking-wide uppercase">Score</p>
-              <p className="font-display font-bold text-6xl mb-2 drop-shadow-sm">{score}</p>
+              <p className="font-display font-semibold text-6xl mb-2 drop-shadow-sm">{score}</p>
               <div className="min-h-[1.5rem]">
                 {encouragement && (
                   <p className="text-accent-200 text-sm font-semibold animate-pulse-soft" role="status">

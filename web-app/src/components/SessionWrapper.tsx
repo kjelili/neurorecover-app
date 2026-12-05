@@ -235,7 +235,7 @@ export function SessionCompleteScreen({ summary, onClose }: SessionCompleteScree
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h2 className="font-display font-bold text-2xl text-warm-950 mb-1">{t(settings.language, 'session.completeTitle')}</h2>
+          <h2 className="font-display font-semibold text-2xl text-warm-950 mb-1">{t(settings.language, 'session.completeTitle')}</h2>
           <p className="text-primary-600 font-medium">{t(settings.language, 'session.completeSub')}</p>
         </div>
 

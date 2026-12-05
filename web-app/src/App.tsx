@@ -34,7 +34,7 @@ function NotFound() {
   return (
     <div className="min-h-screen bg-warm-50 flex items-center justify-center p-6">
       <div className="text-center">
-        <h1 className="font-display font-bold text-2xl text-warm-800 mb-2">Page not found</h1>
+        <h1 className="font-display font-semibold text-2xl text-warm-800 mb-2">Page not found</h1>
         <Link to="/" className="text-primary-600 hover:underline">Go home</Link>
       </div>
     </div>
