@@ -127,7 +127,7 @@ function TrackingViewport() {
       </div>
 
       {/* camera field */}
-      <div className="relative mx-5 mt-3 aspect-square rounded-2xl bg-[radial-gradient(circle_at_50%_40%,#174b5e_0%,#0e2433_70%)] overflow-hidden">
+      <div className="relative mx-5 mt-3 aspect-[5/4] rounded-2xl bg-[radial-gradient(circle_at_50%_40%,#174b5e_0%,#0e2433_70%)] overflow-hidden">
         {!reduced && (
           <div className="nr-scanline pointer-events-none absolute inset-x-0 h-1/3 bg-gradient-to-b from-transparent via-primary-300/10 to-transparent" aria-hidden />
         )}
@@ -136,25 +136,25 @@ function TrackingViewport() {
             <path d="M6 16V8a2 2 0 0 1 2-2h8M84 6h8a2 2 0 0 1 2 2v8M94 84v8a2 2 0 0 1-2 2h-8M16 94H8a2 2 0 0 1-2-2v-8" />
           </g>
         </svg>
-        <div className="absolute inset-[6%]">
+        <div className="absolute inset-y-[5%] inset-x-[16%]">
           <HandSkeleton openness={openness} />
         </div>
       </div>
 
       {/* readouts */}
-      <dl className="grid grid-cols-2 gap-px bg-primary-800 mt-5 border-t border-primary-800">
-        <div className="bg-primary-900 px-5 py-4">
+      <dl className="grid grid-cols-2 gap-px bg-primary-800 mt-4 border-t border-primary-800">
+        <div className="bg-primary-900 px-5 py-3">
           <dt className="text-sm text-primary-300">Finger extension</dt>
           <dd className="font-sans font-bold text-3xl tabular-nums mt-0.5">{extension}°</dd>
         </div>
-        <div className="bg-primary-900 px-5 py-4">
+        <div className="bg-primary-900 px-5 py-3">
           <dt className="text-sm text-primary-300">Hand openness</dt>
           <dd className="font-sans font-bold text-3xl tabular-nums mt-0.5 text-signal-400">{pct}%</dd>
         </div>
       </dl>
 
       {/* user control */}
-      <label className="block px-5 pb-5 pt-1">
+      <label className="block px-5 pb-4 pt-1">
         <span className="flex justify-between text-sm text-primary-200 mb-2">
           <span>Drag to open and close the hand</span>
         </span>
@@ -309,7 +309,7 @@ export function LandingPage() {
 
       <main id="main">
         {/* Hero */}
-        <section className="px-5 sm:px-8 pt-6 pb-20 sm:pt-12 lg:pb-28">
+        <section className="px-5 sm:px-8 pt-4 pb-14 sm:pt-8 lg:pb-16">
           <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.1fr_1fr] gap-12 lg:gap-20 items-center">
             <div>
               <h1 className="font-display font-medium text-primary-900 tracking-[-0.02em] leading-[1.04] text-[2.9rem] sm:text-6xl lg:text-[4.4rem] mb-6">
@@ -333,6 +333,19 @@ export function LandingPage() {
                 <li className="flex items-center gap-2"><Check />No account</li>
                 <li className="flex items-center gap-2"><Check />Data stays on your device</li>
               </ul>
+              <dl className="mt-10 pt-8 border-t border-warm-200 grid grid-cols-3 gap-4 max-w-[31rem]">
+                {[
+                  ['5', 'exercises'],
+                  ['21', 'points tracked per hand'],
+                  ['2 to 5', 'minutes a session'],
+                ].map(([value, label]) => (
+                  <div key={label}>
+                    <dt className="sr-only">{label}</dt>
+                    <dd className="font-display font-medium text-3xl sm:text-4xl text-primary-900 leading-none">{value}</dd>
+                    <dd className="text-sm text-warm-600 mt-2 leading-snug">{label}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
 
             <div className="w-full max-w-[26rem] mx-auto lg:max-w-none">
@@ -342,53 +355,66 @@ export function LandingPage() {
         </section>
 
         {/* Exercises */}
-        <section id="exercises" className="px-5 sm:px-8 py-20 sm:py-28 bg-white scroll-mt-4">
-          <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.15fr_1.85fr] gap-12 lg:gap-16">
-            <div className="lg:sticky lg:top-10 self-start">
-              <h2 className="font-display font-medium text-[2.1rem] sm:text-[2.75rem] text-primary-900 tracking-[-0.015em] leading-[1.1] mb-5">
+        <section id="exercises" className="px-5 sm:px-8 py-16 sm:py-20 bg-white scroll-mt-4">
+          <div className="max-w-6xl mx-auto">
+            <div className="grid lg:grid-cols-[1.4fr_1fr] gap-6 lg:gap-16 items-end mb-10">
+              <h2 className="font-display font-medium text-[2.1rem] sm:text-[2.75rem] text-primary-900 tracking-[-0.015em] leading-[1.1]">
                 Five exercises, each built around a movement you use every day.
               </h2>
-              <p className="text-lg text-warm-600 max-w-md">
-                Pick any game from your dashboard. Each is colour-coded, so you can find your
+              <p className="text-lg text-warm-600 lg:pb-1">
+                Pick any game from your dashboard. Each has its own colour, so you can find your
                 favourite at a glance.
               </p>
             </div>
 
-            <ul className="divide-y divide-warm-200">
+            <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {EXERCISES.map((ex) => {
                 const theme = EXERCISE_THEME[ex.game];
                 return (
                   <li key={ex.game}>
                     <Link
                       to={ex.path}
-                      className="group grid grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_auto] gap-x-5 gap-y-1 items-start py-6 rounded-xl -mx-3 px-3 hover:bg-warm-50 transition-colors focus-visible:outline-offset-2"
+                      className="group h-full flex flex-col rounded-[22px] border border-warm-200 bg-warm-50/60 p-6 hover:border-primary-300 hover:bg-white hover:shadow-card transition-[box-shadow,border-color,background-color]"
                     >
-                      <span className={`row-span-2 w-12 h-12 rounded-2xl flex items-center justify-center ${theme.chip} ${theme.ink}`}>
-                        <GameIcon game={ex.game} className="w-6 h-6" strokeWidth={2} />
-                      </span>
-                      <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                        <span className="font-sans font-bold text-xl text-primary-900">{ex.title}</span>
-                        <span className="text-[0.95rem] text-warm-500">{theme.trains}</span>
-                      </span>
-                      <span className="hidden sm:flex row-span-2 self-center items-center gap-1.5 font-semibold text-warm-500 group-hover:text-primary-900 transition-colors">
-                        Play
-                        <svg viewBox="0 0 20 20" className="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <div className="flex items-center gap-4 mb-4">
+                        <span className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 ${theme.chip} ${theme.ink}`}>
+                          <GameIcon game={ex.game} className="w-6 h-6" strokeWidth={2} />
+                        </span>
+                        <span>
+                          <span className="block font-sans font-bold text-lg text-primary-900 leading-tight">{ex.title}</span>
+                          <span className="block text-[0.95rem] text-warm-500">{theme.trains}</span>
+                        </span>
+                      </div>
+                      <span className="text-warm-600 leading-relaxed text-[0.98rem] flex-1">{ex.desc}</span>
+                      <span className="mt-5 inline-flex items-center gap-1.5 font-semibold text-primary-800 group-hover:text-primary-900">
+                        Play {ex.title}
+                        <svg viewBox="0 0 20 20" className="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                           <path d="M4 10h11M11 5l5 5-5 5" />
                         </svg>
                       </span>
-                      <span className="text-warm-600 leading-relaxed max-w-xl text-[0.98rem]">{ex.desc}</span>
                     </Link>
                   </li>
                 );
               })}
+              <li>
+                <div className="h-full flex flex-col rounded-[22px] bg-primary-900 text-white p-6">
+                  <p className="font-sans font-bold text-lg mb-1">Every game feeds one progress view</p>
+                  <p className="text-primary-200 leading-relaxed text-[0.98rem] mb-5">
+                    Range of motion, smoothness, tremor and scores, tracked session by session.
+                  </p>
+                  <svg viewBox="0 0 200 56" className="w-full h-14 mt-auto" aria-hidden>
+                    <path d="M0 48 L25 44 L50 46 L75 36 L100 30 L125 32 L150 20 L175 16 L200 8" fill="none" stroke="#ffcb47" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </div>
+              </li>
             </ul>
           </div>
         </section>
 
         {/* How a session works */}
-        <section id="how-it-works" className="px-5 sm:px-8 py-20 sm:py-28 scroll-mt-4">
+        <section id="how-it-works" className="px-5 sm:px-8 py-16 sm:py-20 scroll-mt-4">
           <div className="max-w-6xl mx-auto">
-            <h2 className="font-display font-medium text-[2.1rem] sm:text-[2.75rem] text-primary-900 tracking-[-0.015em] leading-[1.1] mb-12 max-w-2xl">
+            <h2 className="font-display font-medium text-[2.1rem] sm:text-[2.75rem] text-primary-900 tracking-[-0.015em] leading-[1.1] mb-10 max-w-2xl">
               A session takes about as long as boiling a kettle.
             </h2>
             <ol className="grid md:grid-cols-3 gap-10 md:gap-10">
@@ -411,13 +437,13 @@ export function LandingPage() {
         </section>
 
         {/* What the camera measures */}
-        <section className="px-5 sm:px-8 py-20 sm:py-28 bg-primary-900 text-white">
-          <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-14 lg:gap-20 items-center">
+        <section className="px-5 sm:px-8 py-16 sm:py-20 bg-primary-900 text-white">
+          <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <div>
               <h2 className="font-display font-medium text-[2.1rem] sm:text-[2.75rem] tracking-[-0.015em] leading-[1.1] mb-5">
                 Progress you can see, in numbers your therapist can use.
               </h2>
-              <p className="text-lg text-primary-200 mb-10 max-w-lg">
+              <p className="text-lg text-primary-200 mb-8 max-w-lg">
                 From the 21 points on your hand, NeuroRecover works out five measures of movement
                 quality during every session.
               </p>
@@ -437,9 +463,9 @@ export function LandingPage() {
         </section>
 
         {/* Therapists + privacy */}
-        <section id="therapists" className="px-5 sm:px-8 py-20 sm:py-28 scroll-mt-4">
+        <section id="therapists" className="px-5 sm:px-8 py-16 sm:py-20 scroll-mt-4">
           <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.25fr_1fr] gap-6">
-            <div className="rounded-[28px] bg-white border border-warm-200 p-8 sm:p-12">
+            <div className="rounded-[28px] bg-white border border-warm-200 p-8 sm:p-10">
               <h2 className="font-display font-medium text-3xl sm:text-[2.25rem] text-primary-900 tracking-[-0.01em] leading-[1.15] mb-4">
                 Built to sit alongside your care team
               </h2>
@@ -460,8 +486,8 @@ export function LandingPage() {
                 ))}
               </ul>
             </div>
-            <div className="rounded-[28px] bg-[#e4efe9] p-8 sm:p-12 flex flex-col">
-              <svg viewBox="0 0 48 48" className="w-12 h-12 mb-6 text-primary-900" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <div className="rounded-[28px] bg-[#e4efe9] p-8 sm:p-10 flex flex-col">
+              <svg viewBox="0 0 48 48" className="w-10 h-10 mb-5 text-primary-900" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <rect x="10" y="21" width="28" height="20" rx="5" />
                 <path d="M16 21v-5a8 8 0 0 1 16 0v5" />
                 <circle cx="24" cy="31" r="2.5" fill="currentColor" />
@@ -473,13 +499,21 @@ export function LandingPage() {
                 Hand tracking runs inside your browser. No video is recorded, nothing is uploaded,
                 and your session history is stored only on this device. There is no account to create.
               </p>
+              <ul className="mt-6 pt-6 border-t border-primary-900/10 space-y-3">
+                {['Tracking runs in your browser', 'History saved on this device only', 'Clear your data any time in Settings'].map((item) => (
+                  <li key={item} className="flex items-start gap-3 text-warm-800">
+                    <Check />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
 
         {/* Closing CTA */}
-        <section className="px-5 sm:px-8 pb-20 sm:pb-28">
-          <div className="max-w-6xl mx-auto rounded-[32px] bg-primary-900 px-8 py-14 sm:px-14 sm:py-16 grid md:grid-cols-[1fr_auto] gap-8 items-center">
+        <section className="px-5 sm:px-8 pb-14 sm:pb-16">
+          <div className="max-w-6xl mx-auto rounded-[32px] bg-primary-900 px-8 py-10 sm:px-12 sm:py-12 grid md:grid-cols-[1fr_auto] gap-8 items-center">
             <div>
               <h2 className="font-display font-medium text-4xl sm:text-5xl text-white tracking-[-0.015em] leading-[1.08] mb-3">
                 Two minutes is enough to start.
@@ -498,7 +532,7 @@ export function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-warm-200 px-5 sm:px-8 py-10">
+      <footer className="border-t border-warm-200 px-5 sm:px-8 py-7">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
           <BrandMark />
           <p className="text-sm text-warm-600 max-w-md md:text-right">
