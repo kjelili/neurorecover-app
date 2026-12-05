@@ -100,8 +100,8 @@ export function Onboarding() {
 
             {role === 'patient' && (
               <fieldset>
-                <legend className="font-semibold text-primary-900 mb-1">Which hand did the stroke affect?</legend>
-                <p className="text-warm-600 mb-3">Each exercise will remind you which hand to use. You can change this in Settings.</p>
+                <legend className="font-semibold text-primary-900 mb-1">{t(settings.language, 'hand.question')}</legend>
+                <p className="text-warm-600 mb-3">{t(settings.language, 'hand.questionHint')}</p>
                 <div className="grid grid-cols-2 gap-3">
                   {AFFECTED_HAND_OPTIONS.map((o) => (
                     <label
@@ -120,7 +120,7 @@ export function Onboarding() {
                         onChange={() => setHand(o.value)}
                         className="w-4 h-4 accent-primary-900"
                       />
-                      {o.label}
+                      {t(settings.language, `hand.opt.${o.value}`)}
                     </label>
                   ))}
                 </div>
@@ -129,11 +129,11 @@ export function Onboarding() {
 
             {role === 'patient' && (
               <label className="block">
-                <span className="block font-semibold text-primary-900 mb-1">Do you tend to miss things on one side?</span>
-                <span className="block text-warm-600 mb-3">If so, games will help you practise looking towards that side.</span>
+                <span className="block font-semibold text-primary-900 mb-1">{t(settings.language, 'att.question')}</span>
+                <span className="block text-warm-600 mb-3">{t(settings.language, 'att.hintOnboarding')}</span>
                 <select className="input-field bg-white text-lg" value={attention} onChange={(e) => setAttention(e.target.value as typeof attention)}>
                   {ATTENTION_SIDE_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>{o.label}</option>
+                    <option key={o.value} value={o.value}>{t(settings.language, `att.opt.${o.value}`)}</option>
                   ))}
                 </select>
               </label>
@@ -148,8 +148,8 @@ export function Onboarding() {
                   className="mt-1 h-5 w-5 flex-shrink-0 accent-primary-900"
                 />
                 <span>
-                  <span className="block font-semibold text-primary-900">Use easy read</span>
-                  <span className="block text-warm-600">Simple words, pictures, bigger text, and instructions read aloud.</span>
+                  <span className="block font-semibold text-primary-900">{t(settings.language, 'easy.onboarding')}</span>
+                  <span className="block text-warm-600">{t(settings.language, 'easy.desc')}</span>
                 </span>
               </label>
             )}

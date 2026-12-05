@@ -1,3 +1,4 @@
+import { CARE_DICTS } from './i18nCare';
 export type AppLanguage = 'en' | 'fr' | 'es' | 'pt' | 'sw' | 'ha' | 'yo' | 'pcm-NG';
 
 export interface LanguageOption {
@@ -668,7 +669,8 @@ const DICTS: Record<AppLanguage, Dict> = {
 
 export function t(lang: string, key: string, vars?: Record<string, string | number>): string {
   const typed = (DICTS[lang as AppLanguage] ?? EN);
-  const template = typed[key] ?? EN[key] ?? key;
+  const care = CARE_DICTS[lang] ?? CARE_DICTS.en;
+  const template = typed[key] ?? care[key] ?? EN[key] ?? CARE_DICTS.en[key] ?? key;
   if (!vars) return template;
   return Object.entries(vars).reduce(
     (acc, [k, v]) => acc.replaceAll(`{{${k}}}`, String(v)),

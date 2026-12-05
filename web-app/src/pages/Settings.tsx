@@ -203,34 +203,34 @@ export function Settings() {
               </select>
             </label>
             <label className="text-sm text-warm-500">
-              Hand affected by the stroke
+              {t(settings.language, 'hand.settingLabel')}
               <select
                 value={settings.affectedHand}
                 onChange={(e) => updateSettings({ affectedHand: e.target.value as typeof settings.affectedHand })}
                 className="input-field mt-1"
               >
                 {AFFECTED_HAND_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
+                  <option key={o.value} value={o.value}>{t(settings.language, `hand.opt.${o.value}`)}</option>
                 ))}
               </select>
             </label>
             <div className="sm:col-span-2 space-y-3">
               <Toggle
-                label="Only track the hand I'm training"
+                label={t(settings.language, 'hand.trackOne')}
                 checked={settings.trackOneHand}
                 onChange={(v) => updateSettings({ trackOneHand: v })}
                 description={
                   settings.affectedHand === 'left' || settings.affectedHand === 'right'
-                    ? 'Games ignore your other hand. Mirror Match tracks your stronger hand instead.'
-                    : 'Choose left or right above to use this.'
+                    ? t(settings.language, 'hand.trackOneDesc')
+                    : t(settings.language, 'hand.trackOneNeedsSide')
                 }
               />
               {settings.trackOneHand && (
                 <Toggle
-                  label="Tracking picks the wrong hand? Swap left and right"
+                  label={t(settings.language, 'hand.swap')}
                   checked={settings.swapHandedness}
                   onChange={(v) => updateSettings({ swapHandedness: v })}
-                  description="Some cameras report hands the other way round. Open any exercise to check."
+                  description={t(settings.language, 'hand.swapDesc')}
                 />
               )}
             </div>
@@ -270,10 +270,10 @@ export function Settings() {
               description="Reduce visual motion effects."
             />
             <Toggle
-              label="Easy read"
+              label={t(settings.language, 'easy.label')}
               checked={settings.easyRead}
               onChange={(v) => updateSettings({ easyRead: v })}
-              description="Simple words, a picture for each step, bigger text, and instructions read aloud."
+              description={t(settings.language, 'easy.desc')}
             />
             <Toggle
               label="Voice coaching"
@@ -282,10 +282,9 @@ export function Settings() {
               description="Speak short motivational prompts during sessions."
             />
             <label className="block rounded-xl border border-warm-200 bg-white p-4">
-              <span className="block font-semibold text-warm-800">Do you tend to miss things on one side?</span>
+              <span className="block font-semibold text-warm-800">{t(settings.language, 'att.question')}</span>
               <span className="block text-sm text-warm-500 mb-2">
-                After a stroke, some people don't notice things on one side. Games will add a bright
-                marker on that edge, and Bubble Pop will move targets gradually towards it.
+                {t(settings.language, 'att.hintSettings')}
               </span>
               <select
                 value={settings.attentionSide}
@@ -293,7 +292,7 @@ export function Settings() {
                 className="input-field"
               >
                 {ATTENTION_SIDE_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
+                  <option key={o.value} value={o.value}>{t(settings.language, `att.opt.${o.value}`)}</option>
                 ))}
               </select>
             </label>

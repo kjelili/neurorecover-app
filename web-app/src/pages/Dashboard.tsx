@@ -10,7 +10,6 @@ import { getActiveProfile } from '../utils/patientProfiles';
 import { t } from '../utils/i18n';
 import { GameIcon } from '../components/GameIcon';
 import { EXERCISE_THEME } from '../config/exerciseTheme';
-import { handLabel } from '../utils/affectedHand';
 
 function formatDate(ts: number) {
   return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -64,16 +63,16 @@ export function Dashboard() {
           <p className="text-sm text-warm-500 mt-1">
             {t(settings.language, 'common.activeProfile')}: <span className="font-semibold text-primary-700">{activeProfile.name}</span>
             <span className="mx-2 text-warm-300" aria-hidden>|</span>
-            Affected hand:{' '}
+            {t(settings.language, 'hand.label')}:{' '}
             <Link to="/app/settings" className="font-semibold text-primary-700 underline decoration-primary-200 underline-offset-2 hover:decoration-primary-700">
-              {settings.affectedHand === 'unsure' ? 'Set it in Settings' : handLabel(settings.affectedHand)}
+              {settings.affectedHand === 'unsure' ? t(settings.language, 'hand.setIt') : t(settings.language, `hand.opt.${settings.affectedHand}`)}
             </Link>
           </p>
         </div>
 
         <p className="-mt-5 mb-8 text-warm-600">
-          Helping someone practise?{' '}
-          <Link to="/carers" className="font-semibold text-primary-700 underline underline-offset-2">Read the carer guide</Link>
+          {t(settings.language, 'dash.carerPrompt')}{' '}
+          <Link to="/carers" className="font-semibold text-primary-700 underline underline-offset-2">{t(settings.language, 'dash.carerLink')}</Link>
         </p>
 
         {lastSessionDaysAgo != null && lastSessionDaysAgo >= 2 && (
@@ -99,7 +98,7 @@ export function Dashboard() {
                 <div className="h-full rounded-full bg-signal-400 transition-[width] duration-500" style={{ width: `${Math.min(100, (sessionsThisWeek.length / Math.max(1, weeklyGoal)) * 100)}%` }} />
               </div>
               {sessionsThisWeek.length >= weeklyGoal && (
-                <p className="text-putty-green text-sm font-semibold mt-2">Weekly goal reached</p>
+                <p className="text-putty-green text-sm font-semibold mt-2">{t(settings.language, 'dash.weeklyReached')}</p>
               )}
             </div>
             <div className="bg-primary-900 p-5 sm:p-6">
@@ -118,7 +117,7 @@ export function Dashboard() {
             </div>
             <div className="bg-primary-900 p-5 sm:p-6">
               <p className="text-primary-300 text-sm mb-1">
-                {recentSessions.length > 0 ? 'Recovery quality' : t(settings.language, 'dash.sessions')}
+                {recentSessions.length > 0 ? t(settings.language, 'dash.recoveryQuality') : t(settings.language, 'dash.sessions')}
               </p>
               {recentSessions.length > 0 ? (
                 <>
@@ -153,12 +152,12 @@ export function Dashboard() {
                     <span className={`w-14 h-14 rounded-[18px] flex items-center justify-center ${theme.chip} ${theme.ink} transition-transform duration-200 group-hover:-rotate-6`}>
                       <GameIcon game={game.id} className="w-7 h-7" strokeWidth={2} />
                     </span>
-                    <span className="text-sm font-semibold text-primary-800 bg-white/70 rounded-full px-2.5 py-0.5">{theme.trains}</span>
+                    <span className="text-sm font-semibold text-primary-800 bg-white/70 rounded-full px-2.5 py-0.5">{t(settings.language, `trains.${game.id}`)}</span>
                   </div>
                   <h3 className="font-display font-semibold text-xl text-primary-900 mb-1">{game.label}</h3>
                   <p className="text-warm-700 leading-relaxed">{game.description}</p>
                   <span className="mt-4 inline-flex items-center gap-1.5 font-bold text-primary-900">
-                    Start
+                    {t(settings.language, 'dash.start')}
                     <svg viewBox="0 0 20 20" className="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                       <path d="M4 10h11M11 5l5 5-5 5" />
                     </svg>

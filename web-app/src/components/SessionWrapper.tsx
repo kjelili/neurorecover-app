@@ -123,7 +123,7 @@ export function SessionWrapper({ game, children, getCurrentMetrics }: SessionWra
       <>
         <div className="mb-6">
           <fieldset className="mb-6">
-            <legend className="text-warm-700 font-semibold mb-3">How is your energy today?</legend>
+            <legend className="text-warm-700 font-semibold mb-3">{t(settings.language, 'energy.question')}</legend>
             <div className="flex flex-wrap gap-2">
               {ENERGY_OPTIONS.map((o) => (
                 <button
@@ -140,14 +140,13 @@ export function SessionWrapper({ game, children, getCurrentMetrics }: SessionWra
                       : 'bg-white border border-warm-200 text-warm-700 hover:border-warm-300'
                   }`}
                 >
-                  {o.label}
+                  {t(settings.language, `energy.${o.value}`)}
                 </button>
               ))}
             </div>
             {energy === 'low' && (
               <p className="mt-3 text-primary-900 bg-signal-100 border border-signal-300 rounded-2xl px-4 py-3 max-w-xl">
-                Let's keep it short. We've set 2 minutes, with a 30-second rest halfway. A little
-                practice on a tired day still counts.
+                {t(settings.language, 'energy.lowNote')}
               </p>
             )}
           </fieldset>
@@ -206,7 +205,7 @@ export function SessionWrapper({ game, children, getCurrentMetrics }: SessionWra
           )}
           {isPaused && (
             <div className="badge bg-amber-100 text-amber-800 text-sm" role="status">
-              {energy === 'low' ? 'Rest. Relax your hand' : t(settings.language, 'session.rest')}: {pauseRemainingSeconds}s
+              {energy === 'low' ? t(settings.language, 'energy.rest') : t(settings.language, 'session.rest')}: {pauseRemainingSeconds}s
             </div>
           )}
           <button type="button" onClick={handleEnd} className="btn-ghost text-sm text-warm-500">
@@ -220,9 +219,9 @@ export function SessionWrapper({ game, children, getCurrentMetrics }: SessionWra
         {settings.easyRead ? (
           <div className="grid sm:grid-cols-2 gap-6 mb-3">
             {([
-              ['How is your hand?', PAIN_CHOICES, painLevel, setPainLevel],
-              ['How tired are you?', FATIGUE_CHOICES, fatigueLevel, setFatigueLevel],
-            ] as const).map(([question, choices, value, setValue]) => (
+              [t(settings.language, 'easy.painQ'), PAIN_CHOICES, painLevel, setPainLevel, 'pain'],
+              [t(settings.language, 'easy.tiredQ'), FATIGUE_CHOICES, fatigueLevel, setFatigueLevel, 'tired'],
+            ] as const).map(([question, choices, value, setValue, kind]) => (
               <fieldset key={question}>
                 <legend className="text-lg font-bold text-primary-900 mb-2">{question}</legend>
                 <div className="grid grid-cols-3 gap-2">
@@ -239,7 +238,7 @@ export function SessionWrapper({ game, children, getCurrentMetrics }: SessionWra
                       }`}
                     >
                       <Face kind={c.face} />
-                      <span className="text-center leading-tight">{c.label}</span>
+                      <span className="text-center leading-tight">{t(settings.language, `easy.${kind}.${c.value}`)}</span>
                     </button>
                   ))}
                 </div>
@@ -285,7 +284,7 @@ export function SessionWrapper({ game, children, getCurrentMetrics }: SessionWra
           <div className="mt-3 border border-red-200 bg-red-50 rounded-xl px-3 py-2">
             <p className="text-sm text-red-700">
               {t(settings.language, 'session.safetyHigh')}{' '}
-              <Link to="/help" className="font-semibold underline">Where to get help</Link>
+              <Link to="/help" className="font-semibold underline">{t(settings.language, 'session.helpLink')}</Link>
             </p>
           </div>
         )}

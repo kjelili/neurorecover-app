@@ -1,3 +1,4 @@
+import { t } from '../utils/i18n';
 import { useAppSettings } from '../context/AppSettingsContext';
 import { useEffect, useRef, useState } from 'react';
 
@@ -25,7 +26,7 @@ function AttentionAnchor() {
       <span
         className={`absolute top-3 ${left ? 'left-4' : 'right-4'} rounded-full bg-signal-400 text-primary-900 text-xs font-bold px-2.5 py-1 whitespace-nowrap`}
       >
-        {left ? 'Look left too' : 'Look right too'}
+        {t(settings.language, left ? 'att.lookLeft' : 'att.lookRight')}
       </span>
     </div>
   );

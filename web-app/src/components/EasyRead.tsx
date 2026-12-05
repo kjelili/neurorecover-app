@@ -1,9 +1,8 @@
 import { useEffect } from 'react';
 import type { GameType } from '../types/session';
-import { EASY_STEPS } from '../config/easyRead';
 import { GameIcon } from './GameIcon';
 import { speak } from '../utils/voiceCoach';
-import { getSpeechLocale } from '../utils/i18n';
+import { getSpeechLocale, t } from '../utils/i18n';
 import { useAppSettings } from '../context/AppSettingsContext';
 
 function CameraPicture() {
@@ -27,7 +26,7 @@ function StarPicture() {
 /** Three-step picture guide shown at the top of each game when easy read is on. */
 export function EasyReadSteps({ game }: { game: GameType }) {
   const { settings } = useAppSettings();
-  const steps = EASY_STEPS[game];
+  const steps = [1, 2, 3].map((n) => t(settings.language, `easy.${game}.${n}`));
   const script = steps.join(' ');
   const locale = getSpeechLocale(settings.language);
 
@@ -42,7 +41,7 @@ export function EasyReadSteps({ game }: { game: GameType }) {
   const pictures = [<CameraPicture key="c" />, <GameIcon key="g" game={game} className="w-10 h-10" strokeWidth={2} />, <StarPicture key="s" />];
 
   return (
-    <section aria-label="How to play" className="mt-5 rounded-[22px] bg-white border border-warm-200 p-4 sm:p-5">
+    <section aria-label={t(settings.language, 'easy.howTo')} className="mt-5 rounded-[22px] bg-white border border-warm-200 p-4 sm:p-5">
       <ol className="grid sm:grid-cols-3 gap-3">
         {steps.map((text, i) => (
           <li key={text} className="flex sm:flex-col items-center sm:items-start gap-4 sm:gap-3 rounded-2xl bg-warm-50 p-4">
@@ -50,7 +49,7 @@ export function EasyReadSteps({ game }: { game: GameType }) {
               {pictures[i]}
             </span>
             <span className="text-xl font-bold text-primary-900 leading-snug">
-              <span className="sr-only">Step {i + 1}: </span>
+              <span className="sr-only">{t(settings.language, 'easy.step')} {i + 1}: </span>
               {text}
             </span>
           </li>
@@ -64,7 +63,7 @@ export function EasyReadSteps({ game }: { game: GameType }) {
         <svg viewBox="0 0 20 20" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M3 8v4h3l4 3.5v-11L6 8H3ZM13.5 7.5a3.5 3.5 0 0 1 0 5M15.5 5a7 7 0 0 1 0 10" />
         </svg>
-        Read it to me
+        {t(settings.language, 'easy.readAloud')}
       </button>
     </section>
   );

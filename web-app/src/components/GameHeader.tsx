@@ -1,3 +1,4 @@
+import { t } from '../utils/i18n';
 import { Link } from 'react-router-dom';
 import { GameIcon } from './GameIcon';
 import type { GameType } from '../types/session';
@@ -16,7 +17,7 @@ interface GameHeaderProps {
 export function GameHeader({ game, title, backLabel }: GameHeaderProps) {
   const { settings } = useAppSettings();
   const oneHand = settings.trackOneHand && (settings.affectedHand === 'left' || settings.affectedHand === 'right');
-  const instruction = handInstruction(settings.affectedHand, game, oneHand);
+  const instruction = handInstruction(settings.affectedHand, game, oneHand, settings.language);
   return (
     <div className="mb-6">
       <Link to="/app" className="inline-flex items-center gap-1.5 text-warm-600 font-semibold hover:text-primary-900 transition-colors mb-3">
@@ -31,7 +32,7 @@ export function GameHeader({ game, title, backLabel }: GameHeaderProps) {
         </span>
         <div>
           <h1 className="section-title">{title}</h1>
-          <p className="text-warm-600">{EXERCISE_THEME[game].trains}</p>
+          <p className="text-warm-600">{t(settings.language, `trains.${game}`)}</p>
         </div>
       </div>
       {instruction && (

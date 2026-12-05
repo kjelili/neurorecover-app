@@ -255,11 +255,11 @@ export function Progress() {
         {/* Fatigue trend */}
         {fatigueData.length >= 2 && (
           <div className="card p-5 sm:p-6 mb-8">
-            <h2 className="font-display font-medium text-xl text-primary-900 mb-1">Tiredness after sessions</h2>
+            <h2 className="font-display font-medium text-xl text-primary-900 mb-1">{t(settings.language, 'progress.tiredTitle')}</h2>
             <p className="text-sm text-warm-500 mb-4">
-              From the fatigue rating you give during each session (0 is none, 10 is exhausted).
-              {lowEnergyDays > 0 && ` You started ${lowEnergyDays} session${lowEnergyDays === 1 ? '' : 's'} on a low-energy day.`}
-              {' '}Fatigue after stroke is common. If it stays high, mention it to your GP or therapist.
+              {t(settings.language, 'progress.tiredDesc')}
+              {lowEnergyDays > 0 && ` ${t(settings.language, 'progress.tiredLowDays', { count: lowEnergyDays })}`}
+              {' '}{t(settings.language, 'progress.tiredAdvice')}
             </p>
             <div className="h-48">
               <ResponsiveContainer width="100%" height="100%">
