@@ -1,3 +1,4 @@
+import { useAppSettings } from '../context/AppSettingsContext';
 import { useEffect, useRef, useState } from 'react';
 
 interface CameraViewProps {
@@ -5,6 +6,29 @@ interface CameraViewProps {
   className?: string;
   mirrored?: boolean;
   children?: React.ReactNode;
+}
+
+/**
+ * Visual anchor for people who miss one side of the screen: a bright marker on
+ * that edge gives the eyes a target to scan towards.
+ */
+function AttentionAnchor() {
+  const { settings } = useAppSettings();
+  if (settings.attentionSide === 'none') return null;
+  const left = settings.attentionSide === 'left';
+  return (
+    <div
+      className={`pointer-events-none absolute inset-y-0 ${left ? 'left-0' : 'right-0'} w-4 flex items-center`}
+      aria-hidden
+    >
+      <div className={`h-full w-2.5 ${left ? 'rounded-r-full' : 'rounded-l-full ml-auto'} bg-signal-400 shadow-[0_0_18px_4px_rgba(255,203,71,0.55)] animate-pulse-soft`} />
+      <span
+        className={`absolute top-3 ${left ? 'left-4' : 'right-4'} rounded-full bg-signal-400 text-primary-900 text-xs font-bold px-2.5 py-1 whitespace-nowrap`}
+      >
+        {left ? 'Look left too' : 'Look right too'}
+      </span>
+    </div>
+  );
 }
 
 export function CameraView({ onVideoReady, className = '', mirrored = true, children }: CameraViewProps) {
@@ -82,6 +106,7 @@ export function CameraView({ onVideoReady, className = '', mirrored = true, chil
         className={`absolute inset-0 w-full h-full object-cover ${mirrored ? 'scale-x-[-1]' : ''} ${loading ? 'invisible' : ''}`}
       />
       {children && <div className="absolute inset-0">{children}</div>}
+      <AttentionAnchor />
     </div>
   );
 }

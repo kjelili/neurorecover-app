@@ -6,6 +6,7 @@ import { useHandTracking, type HandResult, type Landmark } from '../hooks/useHan
 import type { SessionMetrics } from '../types/session';
 import { playPop } from '../utils/gameSounds';
 import { useAppSettings } from '../context/AppSettingsContext';
+import { useSession } from '../context/SessionContext';
 import { speak } from '../utils/voiceCoach';
 import { getSpeechLocale, t } from '../utils/i18n';
 
@@ -37,12 +38,30 @@ export function BubbleGame() {
   const sizeMinRef = useRef(0.04);
   const sizeRangeRef = useRef(0.03);
 
+  // Vision-friendly mode: start targets on the side the player sees well,
+  // then widen the range towards the side they tend to miss as the session goes on.
+  const { elapsedSeconds, durationSeconds, sessionActive } = useSession();
+  const attentionRef = useRef({ side: settings.attentionSide, progress: 0 });
+  useEffect(() => {
+    const progress = sessionActive && durationSeconds > 0 ? Math.min(1, elapsedSeconds / durationSeconds) : 0;
+    attentionRef.current = { side: settings.attentionSide, progress };
+  }, [settings.attentionSide, elapsedSeconds, durationSeconds, sessionActive]);
+
   const spawn = useCallback(() => {
+    const { side, progress } = attentionRef.current;
+    let x = Math.random() * 0.7 + 0.15;
+    if (side === 'left') {
+      const lo = 0.5 - progress * 0.38; // 0.50 -> 0.12
+      x = lo + Math.random() * (0.85 - lo);
+    } else if (side === 'right') {
+      const hi = 0.5 + progress * 0.38; // 0.50 -> 0.88
+      x = 0.15 + Math.random() * (hi - 0.15);
+    }
     setBubbles((prev) => {
       if (prev.length >= 10) return prev;
       return [...prev, {
         id: nextIdRef.current++,
-        x: Math.random() * 0.7 + 0.15,
+        x,
         y: Math.random() * 0.5 + 0.25,
         r: sizeMinRef.current + Math.random() * sizeRangeRef.current,
         color: COLORS[Math.floor(Math.random() * COLORS.length)],

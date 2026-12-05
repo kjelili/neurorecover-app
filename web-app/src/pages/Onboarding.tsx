@@ -4,7 +4,7 @@ import { useAppSettings } from '../context/AppSettingsContext';
 import { logAuditEvent } from '../utils/governance';
 import { t } from '../utils/i18n';
 import { BrandMark } from '../components/BrandMark';
-import { AFFECTED_HAND_OPTIONS } from '../utils/appSettings';
+import { AFFECTED_HAND_OPTIONS, ATTENTION_SIDE_OPTIONS } from '../utils/appSettings';
 
 export function Onboarding() {
   const navigate = useNavigate();
@@ -13,6 +13,7 @@ export function Onboarding() {
   const [role, setRole] = useState(settings.userRole);
   const [consent, setConsent] = useState(settings.consentAccepted);
   const [hand, setHand] = useState(settings.affectedHand);
+  const [attention, setAttention] = useState(settings.attentionSide);
 
   const roles: Array<{ value: typeof role; label: string }> = [
     { value: 'patient', label: t(settings.language, 'onboarding.rolePatient') },
@@ -25,6 +26,7 @@ export function Onboarding() {
       displayName: name.trim(),
       userRole: role,
       affectedHand: hand,
+      attentionSide: attention,
       consentAccepted: consent,
       onboardingCompleted: true,
       therapistMode: role !== 'patient',
@@ -121,6 +123,18 @@ export function Onboarding() {
                   ))}
                 </div>
               </fieldset>
+            )}
+
+            {role === 'patient' && (
+              <label className="block">
+                <span className="block font-semibold text-primary-900 mb-1">Do you tend to miss things on one side?</span>
+                <span className="block text-warm-600 mb-3">If so, games will help you practise looking towards that side.</span>
+                <select className="input-field bg-white text-lg" value={attention} onChange={(e) => setAttention(e.target.value as typeof attention)}>
+                  {ATTENTION_SIDE_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>{o.label}</option>
+                  ))}
+                </select>
+              </label>
             )}
 
             <label className="flex items-start gap-3 rounded-2xl bg-white border border-warm-200 p-4 cursor-pointer">

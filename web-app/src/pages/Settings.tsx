@@ -1,4 +1,4 @@
-import { AFFECTED_HAND_OPTIONS } from '../utils/appSettings';
+import { AFFECTED_HAND_OPTIONS, ATTENTION_SIDE_OPTIONS } from '../utils/appSettings';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAppSettings } from '../context/AppSettingsContext';
@@ -256,6 +256,22 @@ export function Settings() {
               onChange={(v) => updateSettings({ voiceCoaching: v })}
               description="Speak short motivational prompts during sessions."
             />
+            <label className="block rounded-xl border border-warm-200 bg-white p-4">
+              <span className="block font-semibold text-warm-800">Do you tend to miss things on one side?</span>
+              <span className="block text-sm text-warm-500 mb-2">
+                After a stroke, some people don't notice things on one side. Games will add a bright
+                marker on that edge, and Bubble Pop will move targets gradually towards it.
+              </span>
+              <select
+                value={settings.attentionSide}
+                onChange={(e) => updateSettings({ attentionSide: e.target.value as typeof settings.attentionSide })}
+                className="input-field"
+              >
+                {ATTENTION_SIDE_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
+              </select>
+            </label>
           </div>
         </div>
 

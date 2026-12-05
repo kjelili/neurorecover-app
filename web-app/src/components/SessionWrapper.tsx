@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import React, { useCallback, useEffect, useState } from 'react';
-import type { GameType, SessionMetrics, SessionSummary } from '../types/session';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import type { EnergyLevel, GameType, SessionMetrics, SessionSummary } from '../types/session';
 import { saveSession } from '../utils/sessionStorage';
 import { computeQualityScore } from '../utils/recoveryInsights';
 import { useSession } from '../context/SessionContext';
@@ -15,6 +15,12 @@ interface SessionWrapperProps {
   getCurrentMetrics: () => SessionMetrics;
 }
 
+const ENERGY_OPTIONS: Array<{ value: EnergyLevel; label: string }> = [
+  { value: 'good', label: 'Good' },
+  { value: 'okay', label: 'Okay' },
+  { value: 'low', label: 'Low' },
+];
+
 export function SessionWrapper({ game, children, getCurrentMetrics }: SessionWrapperProps) {
   const { settings } = useAppSettings();
   const {
@@ -27,6 +33,8 @@ export function SessionWrapper({ game, children, getCurrentMetrics }: SessionWra
   const [painLevel, setPainLevel] = useState(0);
   const [fatigueLevel, setFatigueLevel] = useState(0);
   const [notes, setNotes] = useState('');
+  const [energy, setEnergy] = useState<EnergyLevel | null>(null);
+  const restTakenRef = useRef(false);
 
   const handleComplete = useCallback((summary: SessionSummary | null | undefined) => {
     if (summary != null && typeof summary.endedAt === 'number') {
@@ -52,15 +60,17 @@ export function SessionWrapper({ game, children, getCurrentMetrics }: SessionWra
         fatigueLevel,
         notes: notes.trim() || undefined,
         affectedHand: settings.affectedHand,
+        energyBefore: energy ?? undefined,
       }));
     }
     return () => setGetCurrentAnnotations(null);
-  }, [sessionActive, ctxGame, game, setGetCurrentAnnotations, painLevel, fatigueLevel, notes, settings.affectedHand]);
+  }, [sessionActive, ctxGame, game, setGetCurrentAnnotations, painLevel, fatigueLevel, notes, settings.affectedHand, energy]);
 
   const handleStart = useCallback(() => {
     setPainLevel(0);
     setFatigueLevel(0);
     setNotes('');
+    restTakenRef.current = false;
     startSession(game, SESSION_DURATION_PRESETS[preset] * 60);
   }, [game, preset, startSession]);
 
@@ -72,9 +82,19 @@ export function SessionWrapper({ game, children, getCurrentMetrics }: SessionWra
         fatigueLevel,
         notes: notes.trim() || undefined,
         affectedHand: settings.affectedHand,
+        energyBefore: energy ?? undefined,
       },
     });
-  }, [endSession, getCurrentMetrics, painLevel, fatigueLevel, notes, settings.affectedHand]);
+  }, [endSession, getCurrentMetrics, painLevel, fatigueLevel, notes, settings.affectedHand, energy]);
+
+  // Low energy: take one planned 30-second rest halfway through ("little and often")
+  useEffect(() => {
+    if (!sessionActive || ctxGame !== game || energy !== 'low' || isPaused || restTakenRef.current) return;
+    if (durationSeconds > 0 && elapsedSeconds >= Math.floor(durationSeconds / 2)) {
+      restTakenRef.current = true;
+      startPause(30);
+    }
+  }, [sessionActive, ctxGame, game, energy, isPaused, elapsedSeconds, durationSeconds, startPause]);
 
   useEffect(() => {
     const onStart = () => {
@@ -100,6 +120,35 @@ export function SessionWrapper({ game, children, getCurrentMetrics }: SessionWra
     return (
       <>
         <div className="mb-6">
+          <fieldset className="mb-6">
+            <legend className="text-warm-700 font-semibold mb-3">How is your energy today?</legend>
+            <div className="flex flex-wrap gap-2">
+              {ENERGY_OPTIONS.map((o) => (
+                <button
+                  key={o.value}
+                  type="button"
+                  aria-pressed={energy === o.value}
+                  onClick={() => {
+                    setEnergy(o.value);
+                    if (o.value === 'low') setPreset('short');
+                  }}
+                  className={`tap-target rounded-full px-5 py-2.5 font-semibold transition-colors ${
+                    energy === o.value
+                      ? 'bg-primary-900 text-white'
+                      : 'bg-white border border-warm-200 text-warm-700 hover:border-warm-300'
+                  }`}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+            {energy === 'low' && (
+              <p className="mt-3 text-primary-900 bg-signal-100 border border-signal-300 rounded-2xl px-4 py-3 max-w-xl">
+                Let's keep it short. We've set 2 minutes, with a 30-second rest halfway. A little
+                practice on a tired day still counts.
+              </p>
+            )}
+          </fieldset>
           <p className="text-warm-700 font-semibold mb-3">{t(settings.language, 'session.length')}</p>
           <div className="flex flex-wrap gap-2 mb-4">
             {(['short', 'standard', 'longer'] as const).map((p) => (
@@ -154,8 +203,8 @@ export function SessionWrapper({ game, children, getCurrentMetrics }: SessionWra
             </button>
           )}
           {isPaused && (
-            <div className="badge bg-amber-100 text-amber-800">
-              {t(settings.language, 'session.rest')}: {pauseRemainingSeconds}s
+            <div className="badge bg-amber-100 text-amber-800 text-sm" role="status">
+              {energy === 'low' ? 'Rest. Relax your hand' : t(settings.language, 'session.rest')}: {pauseRemainingSeconds}s
             </div>
           )}
           <button type="button" onClick={handleEnd} className="btn-ghost text-sm text-warm-500">
@@ -163,7 +212,8 @@ export function SessionWrapper({ game, children, getCurrentMetrics }: SessionWra
           </button>
         </div>
       </div>
-      <div className="card p-4 mb-6">
+      {children}
+      <div className="card p-4 mt-6">
         <p className="text-sm font-semibold text-warm-700 mb-3">{t(settings.language, 'session.checkin')}</p>
         <div className="grid sm:grid-cols-2 gap-4 mb-3">
           <label className="text-sm text-warm-500">
@@ -207,7 +257,6 @@ export function SessionWrapper({ game, children, getCurrentMetrics }: SessionWra
           </div>
         )}
       </div>
-      {children}
     </>
   );
 }

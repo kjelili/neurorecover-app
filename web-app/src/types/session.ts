@@ -42,6 +42,8 @@ export interface SessionMetrics {
   sessionIntegrity?: 'ok' | 'short-session' | 'low-tracking';
 }
 
+export type EnergyLevel = 'good' | 'okay' | 'low';
+
 export interface SessionAnnotations {
   notes?: string;
   painLevel?: number;
@@ -49,6 +51,8 @@ export interface SessionAnnotations {
   therapistReviewed?: boolean;
   /** Hand affected by the stroke, as set when the session was played */
   affectedHand?: 'left' | 'right' | 'both' | 'unsure';
+  /** Self-reported energy before the session started */
+  energyBefore?: EnergyLevel;
 }
 
 export interface SessionSummary {

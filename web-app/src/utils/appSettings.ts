@@ -7,6 +7,14 @@ export const AFFECTED_HAND_OPTIONS: Array<{ value: AffectedHand; label: string }
   { value: 'unsure', label: 'Not sure' },
 ];
 
+export type AttentionSide = 'none' | 'left' | 'right';
+
+export const ATTENTION_SIDE_OPTIONS: Array<{ value: AttentionSide; label: string }> = [
+  { value: 'none', label: 'No, I see both sides' },
+  { value: 'left', label: 'I miss things on my left' },
+  { value: 'right', label: 'I miss things on my right' },
+];
+
 export interface AppSettings {
   displayName: string;
   activeProfileId: string;
@@ -15,6 +23,8 @@ export interface AppSettings {
   userRole: 'patient' | 'therapist' | 'admin';
   /** Hand affected by the stroke, used in instructions and reports */
   affectedHand: AffectedHand;
+  /** Side of the screen the person tends to miss (visual inattention or field loss) */
+  attentionSide: AttentionSide;
   onboardingCompleted: boolean;
   consentAccepted: boolean;
   retentionDays: number;
@@ -37,6 +47,7 @@ export const defaultSettings: AppSettings = {
   voiceActionsEnabled: true,
   userRole: 'patient',
   affectedHand: 'unsure',
+  attentionSide: 'none',
   onboardingCompleted: false,
   consentAccepted: false,
   retentionDays: 365,
@@ -62,6 +73,9 @@ export function loadAppSettings(): AppSettings {
       affectedHand: AFFECTED_HAND_OPTIONS.some((o) => o.value === parsed.affectedHand)
         ? (parsed.affectedHand as AffectedHand)
         : defaultSettings.affectedHand,
+      attentionSide: ATTENTION_SIDE_OPTIONS.some((o) => o.value === parsed.attentionSide)
+        ? (parsed.attentionSide as AttentionSide)
+        : defaultSettings.attentionSide,
       reminderHour: clamp(parsed.reminderHour, 0, 23, defaultSettings.reminderHour),
       retentionDays: clamp(parsed.retentionDays, 7, 3650, defaultSettings.retentionDays),
     };

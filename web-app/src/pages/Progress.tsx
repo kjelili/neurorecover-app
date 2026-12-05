@@ -49,6 +49,18 @@ export function Progress() {
       game: GAME_LABELS[s.game] || s.game,
     }));
 
+  // Fatigue reported at the end of each session (0-10), oldest first
+  const fatigueData = [...valid]
+    .filter(s => typeof s.annotations?.fatigueLevel === 'number')
+    .sort((a, b) => a.endedAt - b.endedAt)
+    .slice(-20)
+    .map(s => ({
+      date: formatDate(s.endedAt),
+      fatigue: s.annotations?.fatigueLevel ?? 0,
+      energy: s.annotations?.energyBefore,
+    }));
+  const lowEnergyDays = valid.filter(s => s.annotations?.energyBefore === 'low').length;
+
   // Per-game stats
   const gameStats = (Object.keys(GAME_LABELS) as Array<keyof typeof GAME_LABELS>).map(game => {
     const gameSessions = valid.filter(s => s.game === game);
@@ -238,6 +250,44 @@ export function Progress() {
                     dot={{ fill: '#1f6178', r: 4 }}
                     activeDot={{ r: 6, fill: '#1f6178' }}
                     name="Score"
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        )}
+
+        {/* Fatigue trend */}
+        {fatigueData.length >= 2 && (
+          <div className="card p-5 sm:p-6 mb-8">
+            <h2 className="font-display font-semibold text-warm-800 mb-1">Tiredness after sessions</h2>
+            <p className="text-sm text-warm-500 mb-4">
+              From the fatigue rating you give during each session (0 is none, 10 is exhausted).
+              {lowEnergyDays > 0 && ` You started ${lowEnergyDays} session${lowEnergyDays === 1 ? '' : 's'} on a low-energy day.`}
+              {' '}Fatigue after stroke is common. If it stays high, mention it to your GP or therapist.
+            </p>
+            <div className="h-48">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={fatigueData} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#dadfd8" />
+                  <XAxis dataKey="date" stroke="#8e978f" fontSize={12} />
+                  <YAxis domain={[0, 10]} ticks={[0, 5, 10]} stroke="#8e978f" fontSize={12} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#fff',
+                      border: '1px solid #dadfd8',
+                      borderRadius: '12px',
+                      boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
+                    }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="fatigue"
+                    stroke="#e5504b"
+                    strokeWidth={2.5}
+                    dot={{ fill: '#e5504b', r: 3.5 }}
+                    activeDot={{ r: 6, fill: '#e5504b' }}
+                    name="Fatigue"
                   />
                 </LineChart>
               </ResponsiveContainer>
